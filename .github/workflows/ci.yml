@@ -1,0 +1,84 @@
+name: Seralis CI (Offline Quality, Security & Licenses)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend-quality-and-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.14"
+
+      - name: Sync dependencies
+        run: uv sync --frozen --python 3.14
+
+      - name: Ruff lint & format
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Mypy strict
+        run: uv run mypy --strict src tests
+
+      - name: Pytest (unit, parsers, PQC, API, migrations, anti-leak guards)
+        run: uv run pytest -q
+
+      - name: License compliance gate (SG-08)
+        run: uv run pip-licenses --partial-match --fail-on="GNU General Public License;GPL-2;GPL-3;GPLv2;GPLv3;AGPL;SSPL;BUSL" --ignore-packages psycopg psycopg-binary psycopg-pool
+
+      - name: Verify runtime app import without dev deps
+        run: uv run --no-dev python -c "import seralis.api.app"
+
+      - name: Dependency CVE audit
+        run: uv run pip-audit
+
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  frontend-quality-and-builds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: ESLint & TypeScript strict
+        run: |
+          npm run lint
+          npm run typecheck
+
+      - name: Vitest unit & component tests
+        run: npm run test
+
+      - name: Build local & static demo bundles
+        run: |
+          npm run build
+          npm run build:demo

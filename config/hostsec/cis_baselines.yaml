@@ -1,0 +1,144 @@
+# Declarative host baselines: CIS Benchmarks and post-quantum (Windows 11 & Linux)
+# Licence: Apache-2.0. Original work, inspired by HardeningKitty, Lynis and osquery.
+# Checked on 2026-12-20. Strictly read-only: the OS is never changed automatically.
+
+schema_version: "1.0"
+verified_date: "2026-12-20"
+pillars:
+  - id: network_ports
+    label: "Network & ports"
+  - id: services_privileges
+    label: "Services & privileges"
+  - id: crypto_pqc_os
+    label: "Cryptography & post-quantum"
+  - id: defense_encryption
+    label: "Defence & encryption"
+  - id: secrets_hygiene
+    label: "Secrets"
+
+rules:
+  - rule_id: SER-HOST-001
+    pillar: network_ports
+    os_targets: [windows, linux]
+    cis_ref: "CIS 9.1 / Network exposure"
+    severity: critical
+    penalty: 18
+    title: "Admin or database port exposed on every interface (0.0.0.0 / ::)"
+    remediation: "Listen on 127.0.0.1 only, or block it inbound on the host firewall."
+
+  - rule_id: SER-HOST-002
+    pillar: network_ports
+    os_targets: [windows]
+    cis_ref: "CIS Win11 18.4.x"
+    severity: critical
+    penalty: 15
+    title: "Obsolete SMBv1 protocol enabled"
+    remediation: "Turn off SMBv1 (Disable-WindowsOptionalFeature SMB1Protocol and the LanmanServer registry key)."
+
+  - rule_id: SER-HOST-003
+    pillar: network_ports
+    os_targets: [windows, linux]
+    cis_ref: "CIS Win11 9.1–9.3 / CIS Linux 3.5"
+    severity: high
+    penalty: 14
+    title: "Host firewall off on one or more network profiles"
+    remediation: "Turn the firewall on for every profile (Domain, Private, Public, or UFW/nftables)."
+
+  - rule_id: SER-HOST-004
+    pillar: network_ports
+    os_targets: [windows]
+    cis_ref: "CIS Win11 18.10.57"
+    severity: high
+    penalty: 10
+    title: "Remote Desktop (RDP / TCP 3389) exposed to the network without restriction"
+    remediation: "Turn RDP off on a laptop, or require NLA and a VPN or WireGuard tunnel."
+
+  - rule_id: SER-HOST-005
+    pillar: services_privileges
+    os_targets: [windows]
+    cis_ref: "CIS Win11 / CWE-428"
+    severity: high
+    penalty: 12
+    title: "Unquoted Windows service path with a space"
+    remediation: "Put ImagePath in double quotes in that service's registry key."
+
+  - rule_id: SER-HOST-006
+    pillar: services_privileges
+    os_targets: [windows]
+    cis_ref: "CIS Win11 18.10.88"
+    severity: medium
+    penalty: 7
+    title: "PowerShell execution policy too permissive (Unrestricted / Bypass)"
+    remediation: "Set ExecutionPolicy to RemoteSigned or AllSigned for the current user."
+
+  - rule_id: SER-HOST-007
+    pillar: services_privileges
+    os_targets: [linux]
+    cis_ref: "CIS Linux 5.2.x"
+    severity: critical
+    penalty: 16
+    title: "SSH root login or password sign-in enabled in sshd_config"
+    remediation: "Set PermitRootLogin no and PasswordAuthentication no in /etc/ssh/sshd_config."
+
+  - rule_id: SER-HOST-008
+    pillar: services_privileges
+    os_targets: [windows, linux]
+    cis_ref: "CIS Persistance / MITRE T1053"
+    severity: medium
+    penalty: 6
+    title: "Scheduled task or service running a program from a temporary folder"
+    remediation: "Review and remove every unsigned task run from Temp, Downloads or /tmp."
+
+  - rule_id: SER-HOST-009
+    pillar: crypto_pqc_os
+    os_targets: [windows]
+    cis_ref: "NIST SP 800-52r2 / Schannel"
+    severity: high
+    penalty: 10
+    title: "Obsolete TLS versions (1.0 or 1.1) enabled in Windows Schannel"
+    remediation: "Turn off TLS 1.0 and TLS 1.1 (Enabled=0, DisabledByDefault=1) in Schannel."
+
+  - rule_id: SER-HOST-010
+    pillar: crypto_pqc_os
+    os_targets: [windows, linux]
+    cis_ref: "NIST IR 8547 / OpenSSH PQC"
+    severity: medium
+    penalty: 6
+    title: "OpenSSH hybrid post-quantum key exchange (mlkem768 / sntrup761) not enabled"
+    remediation: "Update to OpenSSH 9.9 or later and prefer mlkem768x25519-sha256 / sntrup761x25519-sha512."
+
+  - rule_id: SER-HOST-011
+    pillar: defense_encryption
+    os_targets: [windows]
+    cis_ref: "CIS Win11 18.10.43"
+    severity: critical
+    penalty: 16
+    title: "Windows Defender real-time protection off or unavailable"
+    remediation: "Turn on Microsoft Defender Real-Time Protection and Tamper Protection."
+
+  - rule_id: SER-HOST-012
+    pillar: defense_encryption
+    os_targets: [windows, linux]
+    cis_ref: "CIS Win11 18.10.9 / LUKS"
+    severity: high
+    penalty: 10
+    title: "System disk encryption (BitLocker / LUKS) not active"
+    remediation: "Turn on BitLocker (TPM and an offline recovery key) or LUKS2 on the system volume."
+
+  - rule_id: SER-HOST-013
+    pillar: secrets_hygiene
+    os_targets: [windows, linux]
+    cis_ref: "CIS keys / CWE-732"
+    severity: high
+    penalty: 12
+    title: "Permissions too open on local private SSH keys (~/.ssh)"
+    remediation: "Give access to the current user only (chmod 600 / icacls /inheritance:r)."
+
+  - rule_id: SER-HOST-014
+    pillar: secrets_hygiene
+    os_targets: [windows, linux]
+    cis_ref: "CIS secrets / CWE-312"
+    severity: medium
+    penalty: 7
+    title: "Sensitive files in clear text (.env, .pem, .p12, credentials) in exposed folders"
+    remediation: "Move secrets to the system store (Windows DPAPI / Keyring) and clear Desktop and Downloads."

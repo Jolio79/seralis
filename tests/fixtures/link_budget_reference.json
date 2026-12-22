@@ -1,0 +1,18 @@
+{
+  "request": {
+    "distance_km": 10,
+    "frequency_ghz": 10,
+    "tx_power_dbm": 20,
+    "tx_gain_dbi": 35,
+    "rx_gain_dbi": 35,
+    "fixed_losses_db": 2,
+    "rx_threshold_dbm": -70
+  },
+  "result": {
+    "free_space_loss_db": 132.45,
+    "received_power_dbm": -44.45,
+    "clear_sky_margin_db": 25.55,
+    "first_fresnel_radius_m": 8.66,
+    "feasible": true
+  }
+}

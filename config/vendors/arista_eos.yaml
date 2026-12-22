@@ -1,0 +1,68 @@
+schema_version: "1.0"
+name: arista-eos
+version: "0.1.0"
+vendor: Arista
+model: Arista EOS Switch/Router
+asset_type: switch
+supported_os: ["EOS"]
+detect_markers:
+  - "Arista"
+  - "transceiver qsfp"
+  - "management api http-commands"
+  - "interface Ethernet"
+  - "service routing protocols model multi-agent"
+min_markers: 2
+exclude_markers:
+  - "Cisco IOS"
+  - "ZXR10"
+known_prefixes:
+  - "!"
+  - "hostname"
+  - "transceiver"
+  - "service "
+  - "management "
+  - "interface "
+  - "ip "
+  - "snmp-server"
+  - "logging"
+  - "ntp"
+  - "aaa "
+  - "username"
+  - "router "
+  - "end"
+hostname_regex: '^hostname\s+(\S+)'
+os_version_regex: 'EOS\s+([0-9.]+[A-Za-z0-9-]*)'
+mgmt_ip_regex: 'interface\s+Management1[\s\S]{0,120}?ip address\s+(\d+\.\d+\.\d+\.\d+)'
+facts:
+  telnet_enabled:
+    present_regex: 'management\s+telnet'
+    negate_regex: 'no\s+management\s+telnet|shutdown'
+  http_enabled:
+    present_regex: 'protocol\s+http\b'
+    negate_regex: 'no\s+protocol\s+http\b'
+  snmp_legacy_enabled:
+    present_regex: '^snmp-server\s+community\s+\S+'
+  snmp_default_community:
+    present_regex: '^snmp-server\s+community\s+(?:public|private)\b'
+  snmp_rw_enabled:
+    present_regex: '^snmp-server\s+community\s+\S+\s+rw\b'
+  ssh_strong_crypto:
+    present_regex: 'management\s+ssh'
+  vty_acl_configured:
+    present_regex: 'ip\s+access-group\s+\S+\s+in'
+  aaa_configured:
+    present_regex: '^aaa\s+authentication\s+login\s+default\s+group'
+  ntp_configured:
+    present_regex: '^ntp\s+server\s+\S+'
+  syslog_configured:
+    present_regex: '^logging\s+host\s+\d+\.\d+\.\d+\.\d+'
+crypto_rules:
+  - protocol: "SSH"
+    regex: 'management\s+ssh'
+    algorithm_template: "RSA"
+    evidence_level: inferred
+readonly_commands:
+  - "terminal length 0"
+  - "show running-config"
+  - "show version"
+  - "show management ssh"

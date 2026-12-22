@@ -1,0 +1,281 @@
+schema_version: "1.0"
+rules:
+  - id: SER-NET-003
+    vendors: [cisco-ios, huawei-vrp, zte-zxros, mikrotik-routeros, juniper-junos, fortinet-fortios, arista-eos, nokia-sros]
+    category: legacy_snmp
+    severity: high
+    title: Legacy SNMPv1/v2c enabled without SNMPv3 authPriv
+    description: Community-based SNMP lacks authenticated encryption and leaks network telemetry.
+    condition_cel: "facts.snmp_legacy_enabled == true && facts.snmp_default_community == false && facts.snmp_rw_enabled == false"
+    remediation_by_vendor:
+      cisco-ios:
+        summary: Remove SNMPv1/v2c communities and migrate to SNMPv3 authPriv (AES-256 + SHA-256).
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "no snmp-server community <COMMUNITY>"
+          - "snmp-server group SERALIS-V3 v3 priv"
+        rollback:
+          - "no snmp-server group SERALIS-V3 v3 priv"
+      huawei-vrp:
+        summary: Restrict SNMP agent to SNMPv3 authPriv exclusively.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "snmp-agent sys-info version v3"
+          - "undo snmp-agent sys-info version v1 v2c"
+        rollback:
+          - "snmp-agent sys-info version v2c v3"
+      zte-zxros:
+        summary: Remove SNMPv1/v2c communities and migrate to SNMPv3 authPriv.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "no snmp-server community <COMMUNITY>"
+          - "snmp-server group SERALIS-V3 v3 priv"
+        rollback:
+          - "no snmp-server group SERALIS-V3 v3 priv"
+      mikrotik-routeros:
+        summary: Enforce SNMPv3 security=private with SHA/AES encryption.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "/snmp community set [ find default=yes ] security=private authentication-protocol=SHA1 encryption-protocol=AES"
+        rollback:
+          - "/snmp community set [ find default=yes ] security=none"
+      juniper-junos:
+        summary: Remove SNMPv1/v2c communities and migrate to SNMPv3 USM authPriv.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "delete snmp community"
+          - "set snmp v3 usm local-engine user seralis-v3 authentication-sha authentication-password <STRONG_KEY>"
+        rollback:
+          - "rollback 1"
+      fortinet-fortios:
+        summary: Delete SNMPv1/v2c communities and enable SNMPv3 authPriv on FortiGate.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "config system snmp community"
+          - " purge"
+        rollback:
+          - "abort"
+      arista-eos:
+        summary: Remove SNMPv1/v2c communities and migrate to SNMPv3 priv on EOS.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "no snmp-server community <COMMUNITY>"
+          - "snmp-server group SERALIS-V3 v3 priv"
+        rollback:
+          - "no snmp-server group SERALIS-V3 v3 priv"
+      nokia-sros:
+        summary: Remove legacy SNMP communities and enforce USM SNMPv3 on SR OS.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "configure system security snmp no community public"
+        rollback:
+          - "configure system security snmp community public"
+
+  - id: SER-NET-003
+    vendors: [cisco-ios, huawei-vrp, zte-zxros, mikrotik-routeros, juniper-junos, fortinet-fortios, arista-eos, nokia-sros]
+    category: legacy_snmp
+    severity: critical
+    title: Default or Read-Write SNMPv1/v2c community configured
+    description: Default ('public'/'private') or RW SNMPv1/v2c communities allow trivial reconnaissance or unauthorized reconfiguration.
+    condition_cel: "facts.snmp_legacy_enabled == true && (facts.snmp_default_community == true || facts.snmp_rw_enabled == true)"
+    remediation_by_vendor:
+      cisco-ios:
+        summary: Immediately remove public/private and RW communities and enable SNMPv3 authPriv.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "no snmp-server community public"
+          - "no snmp-server community private"
+          - "snmp-server group SERALIS-V3 v3 priv"
+        rollback:
+          - "no snmp-server group SERALIS-V3 v3 priv"
+      huawei-vrp:
+        summary: Remove default/RW SNMP communities and enforce SNMPv3 only.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "undo snmp-agent community read public"
+          - "snmp-agent sys-info version v3"
+        rollback:
+          - "snmp-agent sys-info version v2c v3"
+      zte-zxros:
+        summary: Immediately remove default/RW SNMP communities and enable SNMPv3 authPriv.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "no snmp-server community public"
+          - "snmp-server group SERALIS-V3 v3 priv"
+        rollback:
+          - "no snmp-server group SERALIS-V3 v3 priv"
+      mikrotik-routeros:
+        summary: Rename default public community and enforce security=private (SNMPv3).
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "/snmp community set [ find name=public ] name=seralis-v3 security=private"
+        rollback:
+          - "/snmp community set [ find name=seralis-v3 ] name=public security=none"
+      juniper-junos:
+        summary: Immediately delete default/RW SNMP communities and enforce SNMPv3.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "delete snmp community public"
+          - "set snmp v3 usm local-engine user seralis-v3 privacy-aes128 privacy-password <STRONG_KEY>"
+        rollback:
+          - "rollback 1"
+      fortinet-fortios:
+        summary: Immediately remove public/private SNMP communities on FortiGate.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "config system snmp community"
+          - " delete 1"
+        rollback:
+          - "abort"
+      arista-eos:
+        summary: Immediately remove default/RW SNMP communities on Arista EOS.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "no snmp-server community public"
+          - "snmp-server group SERALIS-V3 v3 priv"
+        rollback:
+          - "no snmp-server group SERALIS-V3 v3 priv"
+      nokia-sros:
+        summary: Immediately delete public SNMP community on Nokia SR OS.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "configure system security snmp no community public"
+        rollback:
+          - "configure system security snmp community public"
+
+  - id: SER-NET-007
+    vendors: [cisco-ios, huawei-vrp, zte-zxros, mikrotik-routeros, juniper-junos, fortinet-fortios, arista-eos, nokia-sros]
+    category: observability
+    severity: low
+    title: Remote Syslog server not configured
+    description: Local-only logs are lost on reboot or compromised during an incident.
+    condition_cel: "facts.syslog_configured == false"
+    remediation_by_vendor:
+      cisco-ios:
+        summary: Forward device logs to a central syslog collector.
+        risk: SAFE_LIVE
+        commands:
+          - "logging host 192.0.2.50"
+          - "logging trap informational"
+        rollback:
+          - "no logging host 192.0.2.50"
+      huawei-vrp:
+        summary: Enable info-center and configure a central loghost.
+        risk: SAFE_LIVE
+        commands:
+          - "info-center enable"
+          - "info-center loghost 192.0.2.50"
+        rollback:
+          - "undo info-center loghost 192.0.2.50"
+      zte-zxros:
+        summary: Configure a remote syslog collector host.
+        risk: SAFE_LIVE
+        commands:
+          - "logging syslog-server 192.0.2.50"
+        rollback:
+          - "no logging syslog-server 192.0.2.50"
+      mikrotik-routeros:
+        summary: Configure remote syslog logging action.
+        risk: SAFE_LIVE
+        commands:
+          - "/system logging action set remote remote=192.0.2.50"
+          - "/system logging add topics=info action=remote"
+        rollback:
+          - "/system logging remove [ find action=remote ]"
+      juniper-junos:
+        summary: Configure a remote syslog host on Junos.
+        risk: SAFE_LIVE
+        commands:
+          - "set system syslog host 192.0.2.50 any info"
+        rollback:
+          - "delete system syslog host 192.0.2.50"
+      fortinet-fortios:
+        summary: Enable remote syslog forwarding on FortiGate.
+        risk: SAFE_LIVE
+        commands:
+          - "config log syslogd setting"
+          - " set status enable"
+          - " set server 192.0.2.50"
+        rollback:
+          - "set status disable"
+      arista-eos:
+        summary: Configure remote syslog collector on Arista EOS.
+        risk: SAFE_LIVE
+        commands:
+          - "logging host 192.0.2.50"
+        rollback:
+          - "no logging host 192.0.2.50"
+      nokia-sros:
+        summary: Configure remote syslog destination on Nokia SR OS.
+        risk: SAFE_LIVE
+        commands:
+          - "configure log syslog 1 address 192.0.2.50"
+        rollback:
+          - "configure log no syslog 1"
+
+  - id: SER-NET-008
+    vendors: [cisco-ios, huawei-vrp, zte-zxros, mikrotik-routeros, juniper-junos, fortinet-fortios, arista-eos, nokia-sros]
+    category: observability
+    severity: low
+    title: NTP time synchronization not configured
+    description: Unsynchronized clocks invalidate forensic timelines and certificate validation.
+    condition_cel: "facts.ntp_configured == false"
+    remediation_by_vendor:
+      cisco-ios:
+        summary: Configure authenticated NTP time synchronization.
+        risk: SAFE_LIVE
+        commands:
+          - "ntp server 192.0.2.123"
+        rollback:
+          - "no ntp server 192.0.2.123"
+      huawei-vrp:
+        summary: Configure NTP unicast-server synchronization.
+        risk: SAFE_LIVE
+        commands:
+          - "ntp-service unicast-server 192.0.2.123"
+        rollback:
+          - "undo ntp-service unicast-server 192.0.2.123"
+      zte-zxros:
+        summary: Configure NTP server synchronization.
+        risk: SAFE_LIVE
+        commands:
+          - "ntp server 192.0.2.123"
+        rollback:
+          - "no ntp server 192.0.2.123"
+      mikrotik-routeros:
+        summary: Enable RouterOS NTP client pointing to trusted NTP servers.
+        risk: SAFE_LIVE
+        commands:
+          - "/system ntp client set enabled=yes"
+          - "/system ntp client servers add address=192.0.2.123"
+        rollback:
+          - "/system ntp client set enabled=no"
+      juniper-junos:
+        summary: Configure authenticated NTP server synchronization on Junos.
+        risk: SAFE_LIVE
+        commands:
+          - "set system ntp server 192.0.2.123"
+        rollback:
+          - "delete system ntp server 192.0.2.123"
+      fortinet-fortios:
+        summary: Enable NTP synchronization on FortiGate.
+        risk: SAFE_LIVE
+        commands:
+          - "config system ntp"
+          - " set ntpsync enable"
+        rollback:
+          - "set ntpsync disable"
+      arista-eos:
+        summary: Configure NTP server on Arista EOS.
+        risk: SAFE_LIVE
+        commands:
+          - "ntp server 192.0.2.123"
+        rollback:
+          - "no ntp server 192.0.2.123"
+      nokia-sros:
+        summary: Configure NTP server under configure system time ntp.
+        risk: SAFE_LIVE
+        commands:
+          - "configure system time ntp server 192.0.2.123"
+        rollback:
+          - "configure system time ntp no server 192.0.2.123"

@@ -1,0 +1,59 @@
+schema_version: "1.0"
+name: fortinet-fortios
+version: "0.1.0"
+vendor: Fortinet
+model: FortiGate Firewall
+asset_type: firewall
+supported_os: ["FortiOS"]
+detect_markers:
+  - "config system global"
+  - "config system interface"
+  - "config vpn ipsec"
+  - "set allowaccess"
+  - "fortigate"
+min_markers: 2
+known_prefixes:
+  - "config "
+  - "edit "
+  - "set "
+  - "unset "
+  - "next"
+  - "end"
+hostname_regex: 'set\s+hostname\s+"?([^\s"]+)"?'
+os_version_regex: '#config-version=[^-]+-([0-9.]+)'
+mgmt_ip_regex: 'set\s+ip\s+(\d+\.\d+\.\d+\.\d+)\s+\d+\.\d+\.\d+\.\d+'
+facts:
+  telnet_enabled:
+    present_regex: 'set\s+allowaccess[^\n]*\btelnet\b'
+  http_enabled:
+    present_regex: 'set\s+allowaccess[^\n]*\bhttp\b(?!s)'
+  snmp_legacy_enabled:
+    present_regex: 'config\s+system\s+snmp\s+community'
+  snmp_default_community:
+    present_regex: 'set\s+name\s+"?(?:public|private)"?'
+  ssh_v1_enabled:
+    present_regex: 'set\s+admin-ssh-v1\s+enable'
+  ssh_strong_crypto:
+    present_regex: 'set\s+strong-crypto\s+enable'
+  vty_acl_configured:
+    present_regex: 'set\s+trusthost\d+\s+\d+\.\d+\.\d+\.\d+'
+  aaa_configured:
+    present_regex: 'config\s+user\s+(?:tacacs\+|radius)'
+  ntp_configured:
+    present_regex: 'config\s+system\s+ntp'
+  syslog_configured:
+    present_regex: 'config\s+log\s+syslogd\s+setting'
+crypto_rules:
+  - protocol: "IPsec IKEv2"
+    regex: 'set\s+dhgrp\s+(\d+)'
+    algorithm_template: "DH-Group{1}"
+    evidence_level: observed
+  - protocol: "SSH"
+    regex: 'set\s+allowaccess[^\n]*\bssh\b'
+    algorithm_template: "RSA"
+    evidence_level: inferred
+readonly_commands:
+  - "config global"
+  - "show full-configuration"
+  - "get system status"
+  - "diagnose vpn ike gateway list"

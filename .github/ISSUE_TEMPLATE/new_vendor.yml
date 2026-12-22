@@ -1,0 +1,20 @@
+name: New vendor
+description: Ask for a router, switch or firewall that Seralis does not read yet
+labels: ["new vendor"]
+body:
+  - type: markdown
+    attributes:
+      value: Remove every real address, name, password and key before you paste anything here.
+  - type: input
+    id: device
+    attributes:
+      label: Vendor and operating system
+      placeholder: Extreme Networks EXOS 32
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Anonymised sample
+      description: The SSH, TLS, IPsec, SNMP and management lines are the most useful.
+      render: text

@@ -1,0 +1,64 @@
+schema_version: "1.0"
+name: nokia-sros
+version: "0.1.0"
+vendor: Nokia
+model: Nokia 7750 SR / 7250 IXR
+asset_type: router
+supported_os: ["SR OS"]
+detect_markers:
+  - "TiMOS-"
+  - "configure system"
+  - "configure router"
+  - "configure port"
+  - "exit all"
+min_markers: 2
+known_prefixes:
+  - "configure"
+  - "echo"
+  - "name "
+  - "security"
+  - "telnet-server"
+  - "ssh"
+  - "snmp"
+  - "time"
+  - "log"
+  - "interface"
+  - "address"
+  - "bgp"
+  - "exit"
+hostname_regex: '^\s*name\s+"?([^\s"]+)"?'
+os_version_regex: 'TiMOS-([A-Za-z0-9.-]+)'
+mgmt_ip_regex: 'address\s+(\d+\.\d+\.\d+\.\d+)/\d+'
+facts:
+  telnet_enabled:
+    present_regex: '^\s*telnet-server\b'
+    negate_regex: '^\s*no\s+telnet-server\b'
+  http_enabled:
+    present_regex: '^\s*ftp-server\b'
+    negate_regex: '^\s*no\s+ftp-server\b'
+  snmp_legacy_enabled:
+    present_regex: 'community\s+"?\S+"?\s+hash'
+  snmp_default_community:
+    present_regex: 'community\s+"?(?:public|private)"?'
+  ssh_v1_enabled:
+    present_regex: 'version\s+1\b'
+  ssh_strong_crypto:
+    present_regex: 'version\s+2\b'
+  vty_acl_configured:
+    present_regex: 'cpm-filter'
+  aaa_configured:
+    present_regex: '(?:tacplus|radius)\s+server'
+  ntp_configured:
+    present_regex: 'ntp\s*\n[^\n]*server\s+\d+\.\d+\.\d+\.\d+'
+  syslog_configured:
+    present_regex: 'syslog\s+\d+\s*\n[^\n]*address\s+\d+\.\d+\.\d+\.\d+'
+crypto_rules:
+  - protocol: "SSH"
+    regex: 'ssh\s*\n[^\n]*version\s+[12]'
+    algorithm_template: "RSA"
+    evidence_level: inferred
+readonly_commands:
+  - "environment no more"
+  - "admin display-config"
+  - "show version"
+  - "show system security ssh"

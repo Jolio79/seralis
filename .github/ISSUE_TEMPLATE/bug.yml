@@ -1,0 +1,23 @@
+name: Bug
+description: Something is wrong or missing in a result
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Remove every real address, name, password and key before you paste anything here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of "seralis --version"

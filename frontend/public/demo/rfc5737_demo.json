@@ -1,0 +1,4801 @@
+{
+  "before": {
+    "generated_at": "2026-12-22T21:15:00.878430Z",
+    "actor_identity": "demo-rfc5737",
+    "policy_ref": "DEMO-RFC5737-BEFORE",
+    "target_path": "demo/rfc5737",
+    "summary": {
+      "files_scanned": 5,
+      "files_skipped": 0,
+      "assets_count": 5,
+      "audit_findings_count": 43,
+      "crypto_findings_count": 8,
+      "pqc_vulnerable_count": 7,
+      "pqc_readiness_score": "20.62",
+      "pqc_critical_count": 2,
+      "pqc_policy_reference": "NIST IR 8547",
+      "pqc_policy_published_date": "2026-10-27",
+      "crypto_not_observed_count": 4,
+      "findings_by_severity": {
+        "critical": 9,
+        "high": 12,
+        "medium": 12,
+        "low": 10,
+        "info": 0
+      }
+    },
+    "results": [
+      {
+        "adapter_name": "cisco-ios",
+        "adapter_version": "0.2.0",
+        "assets": [
+          {
+            "external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "name": "Core-DC-Alpha-RtrA",
+            "asset_type": "router",
+            "vendor": "Cisco",
+            "model": "IOS/IOS-XE Node",
+            "os_version": "IOS/IOS-XE 17.12",
+            "mgmt_ip": "10.20.0.10",
+            "metadata": {
+              "source_file": "cisco_core_rtr.cfg",
+              "parser": "cisco-ios"
+            }
+          }
+        ],
+        "links": [],
+        "crypto_findings": [
+          {
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "protocol": "SSH",
+            "algorithm": "RSA-1024",
+            "key_size_bits": 1024,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "critical",
+            "remediation": "1024-bit key is already below the classical minimum (2048 bits): replace it now. RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures.",
+            "evidence_level": "observed",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "Cisco",
+              "line": "crypto key generate rsa modulus 1024"
+            }
+          },
+          {
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "protocol": "IPsec IKEv2",
+            "algorithm": "DH (group not set in the export)",
+            "key_size_bits": null,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "DH is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203), hybrid first (X25519MLKEM768 for TLS/OpenSSH 10.6, RFC 9370 for IKEv2). For legacy routers/VSAT modems lacking ML-KEM firmware before 2030, activate IKEv2 Post-Quantum Pre-Shared Keys (RFC 8784 PPK) immediately to block Harvest-Now-Decrypt-Later. Value not read in the artifact: confirm it on the device.",
+            "evidence_level": "unknown",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "Cisco",
+              "dh_group": null
+            }
+          }
+        ],
+        "audit_findings": [
+          {
+            "rule_id": "SER-NET-005",
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "category": "credential_hygiene",
+            "severity": "medium",
+            "title": "Password encryption service not enabled",
+            "description": "Local secrets may appear in cleartext in configuration backups.",
+            "remediation": "Enable service password-encryption and migrate local accounts to type 8/9 secrets.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.password_encryption_enabled == false",
+              "adapter": "cisco-ios"
+            },
+            "remediation_plan": {
+              "vendor": "Cisco",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "service password-encryption"
+              ],
+              "rollback": [
+                "no service password-encryption"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-009",
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "category": "aaa_hardening",
+            "severity": "medium",
+            "title": "Centralized AAA authentication not configured",
+            "description": "Relying exclusively on local accounts prevents centralized revocation and auditing.",
+            "remediation": "Enable AAA new-model with TACACS+/RADIUS and local fallback.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.aaa_configured == false",
+              "adapter": "cisco-ios"
+            },
+            "remediation_plan": {
+              "vendor": "Cisco",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "aaa new-model",
+                "aaa authentication login default group tacacs+ local"
+              ],
+              "rollback": [
+                "no aaa new-model"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-001",
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "category": "cleartext_management",
+            "severity": "critical",
+            "title": "Cleartext Telnet management enabled",
+            "description": "Telnet transmits administrative credentials and sessions in cleartext.",
+            "remediation": "Enforce SSH-only transport on all VTY lines.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.telnet_enabled == true",
+              "adapter": "cisco-ios"
+            },
+            "remediation_plan": {
+              "vendor": "Cisco",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "line vty 0 15",
+                "transport input ssh"
+              ],
+              "rollback": [
+                "line vty 0 15",
+                "transport input telnet ssh"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-002",
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "category": "cleartext_management",
+            "severity": "high",
+            "title": "Unencrypted HTTP / FTP / API management service enabled",
+            "description": "Plaintext management services expose credentials and configuration traffic.",
+            "remediation": "Disable plaintext HTTP server and restrict HTTPS to management VRF.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.http_enabled == true || facts.ftp_enabled == true || facts.cleartext_api_enabled == true",
+              "adapter": "cisco-ios"
+            },
+            "remediation_plan": {
+              "vendor": "Cisco",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "no ip http server",
+                "ip http secure-server"
+              ],
+              "rollback": [
+                "ip http server"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-004",
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "category": "weak_ssh",
+            "severity": "high",
+            "title": "Legacy SSHv1 or weak SSH cryptographic profile enabled",
+            "description": "SSHv1 or non-hardened SSH parameters expose administrative sessions to downgrade and crypto attacks.",
+            "remediation": "Enforce SSH version 2 exclusively.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.ssh_v1_enabled == true || facts.ssh_strong_crypto == false",
+              "adapter": "cisco-ios"
+            },
+            "remediation_plan": {
+              "vendor": "Cisco",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "ip ssh version 2"
+              ],
+              "rollback": [
+                "no ip ssh version"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-006",
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "category": "access_control",
+            "severity": "medium",
+            "title": "Management VTY / SSH access not restricted by ACL",
+            "description": "Unrestricted administrative access increases exposure to brute-force and lateral movement.",
+            "remediation": "Apply an inbound management ACL to VTY lines.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.vty_acl_configured == false",
+              "adapter": "cisco-ios"
+            },
+            "remediation_plan": {
+              "vendor": "Cisco",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "ip access-list standard MGMT-IN",
+                "permit 192.0.2.0 0.0.0.255",
+                "line vty 0 15",
+                "access-class MGMT-IN in"
+              ],
+              "rollback": [
+                "line vty 0 15",
+                "no access-class MGMT-IN in"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-003",
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "category": "legacy_snmp",
+            "severity": "critical",
+            "title": "Default or Read-Write SNMPv1/v2c community configured",
+            "description": "Default ('public'/'private') or RW SNMPv1/v2c communities allow trivial reconnaissance or unauthorized reconfiguration.",
+            "remediation": "Immediately remove public/private and RW communities and enable SNMPv3 authPriv.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.snmp_legacy_enabled == true && (facts.snmp_default_community == true || facts.snmp_rw_enabled == true)",
+              "adapter": "cisco-ios"
+            },
+            "remediation_plan": {
+              "vendor": "Cisco",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "no snmp-server community public",
+                "no snmp-server community private",
+                "snmp-server group SERALIS-V3 v3 priv"
+              ],
+              "rollback": [
+                "no snmp-server group SERALIS-V3 v3 priv"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-007",
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "category": "observability",
+            "severity": "low",
+            "title": "Remote Syslog server not configured",
+            "description": "Local-only logs are lost on reboot or compromised during an incident.",
+            "remediation": "Forward device logs to a central syslog collector.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.syslog_configured == false",
+              "adapter": "cisco-ios"
+            },
+            "remediation_plan": {
+              "vendor": "Cisco",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "logging host 192.0.2.50",
+                "logging trap informational"
+              ],
+              "rollback": [
+                "no logging host 192.0.2.50"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-008",
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "category": "observability",
+            "severity": "low",
+            "title": "NTP time synchronization not configured",
+            "description": "Unsynchronized clocks invalidate forensic timelines and certificate validation.",
+            "remediation": "Configure authenticated NTP time synchronization.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.ntp_configured == false",
+              "adapter": "cisco-ios"
+            },
+            "remediation_plan": {
+              "vendor": "Cisco",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "ntp server 192.0.2.123"
+              ],
+              "rollback": [
+                "no ntp server 192.0.2.123"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          }
+        ],
+        "ipoe_events": [
+          {
+            "event_time": "2026-12-22T21:15:00.853052Z",
+            "actor_identity": "demo-rfc5737",
+            "policy_ref": "DEMO-RFC5737-BEFORE",
+            "action_type": "offline_parse",
+            "target_ref": "CISCO-CORE-DC-ALPHA-RTRA",
+            "outcome": "allowed",
+            "evidence_hash": "sha256:a4b543f14d2f1ffc17dacfffc69e50418a851d32fca8a7866af119cc90b3c220",
+            "details": {
+              "adapter": "cisco-ios",
+              "adapter_version": "0.2.0",
+              "filename": "cisco_core_rtr.cfg",
+              "assets_count": 1,
+              "crypto_findings_count": 2,
+              "audit_findings_count": 9,
+              "adapter_events_count": 0,
+              "context": {
+                "pqc_profile": "standard"
+              }
+            }
+          }
+        ],
+        "unparsed_lines": [],
+        "parsed_facts": {
+          "vendor": "Cisco",
+          "adapter": "cisco-ios",
+          "hostname": "Core-DC-Alpha-RtrA",
+          "os_version": "IOS/IOS-XE 17.12",
+          "mgmt_ip": "10.20.0.10",
+          "telnet_enabled": true,
+          "http_enabled": true,
+          "ftp_enabled": false,
+          "cleartext_api_enabled": false,
+          "cleartext_services_count": 0,
+          "snmp_legacy_enabled": true,
+          "snmp_default_community": true,
+          "snmp_rw_enabled": true,
+          "ssh_v1_enabled": true,
+          "ssh_strong_crypto": true,
+          "password_encryption_enabled": false,
+          "aaa_configured": false,
+          "ntp_configured": false,
+          "syslog_configured": false,
+          "vty_acl_configured": false,
+          "bgp_configured": false,
+          "bgp_auth_configured": true,
+          "unparsed_count": 0
+        }
+      },
+      {
+        "adapter_name": "huawei-vrp",
+        "adapter_version": "0.2.0",
+        "assets": [
+          {
+            "external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "name": "Agg-POP-Beta-NE40E",
+            "asset_type": "router",
+            "vendor": "Huawei",
+            "model": "VRP Network Node",
+            "os_version": "VRP (R) software, Version 8.21 (NE40E V800R021C10)",
+            "mgmt_ip": "10.20.0.20",
+            "metadata": {
+              "source_file": "huawei_agg_ne40e.cfg",
+              "parser": "huawei-vrp"
+            }
+          }
+        ],
+        "links": [],
+        "crypto_findings": [
+          {
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "protocol": "SSH/STelnet",
+            "algorithm": "RSA-2048",
+            "key_size_bits": 2048,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures.",
+            "evidence_level": "observed",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "Huawei",
+              "line": "rsa local-key-pair create 2048",
+              "basis": null
+            }
+          },
+          {
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "protocol": "NETCONF/SSH",
+            "algorithm": "SSH host key (not in export)",
+            "key_size_bits": null,
+            "pqc_status": "unknown",
+            "severity": "info",
+            "remediation": "Read the host key algorithm on the device ('display ssh server status') and classify it.",
+            "evidence_level": "unknown",
+            "pqc_deprecated_after": null,
+            "pqc_disallowed_after": null,
+            "pqc_reference": null,
+            "raw_evidence": {
+              "vendor": "Huawei",
+              "service": "netconf"
+            }
+          }
+        ],
+        "audit_findings": [
+          {
+            "rule_id": "SER-NET-009",
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "category": "aaa_hardening",
+            "severity": "medium",
+            "title": "Centralized AAA authentication not configured",
+            "description": "Relying exclusively on local accounts prevents centralized revocation and auditing.",
+            "remediation": "Configure AAA authentication scheme with HWTACACS/RADIUS and local fallback.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.aaa_configured == false",
+              "adapter": "huawei-vrp"
+            },
+            "remediation_plan": {
+              "vendor": "Huawei",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "aaa",
+                "authentication-scheme default",
+                "authentication-mode hwtacacs local"
+              ],
+              "rollback": [
+                "aaa",
+                "authentication-scheme default",
+                "authentication-mode local"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-001",
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "category": "cleartext_management",
+            "severity": "critical",
+            "title": "Cleartext Telnet management enabled",
+            "description": "Telnet transmits administrative credentials and sessions in cleartext.",
+            "remediation": "Disable Telnet server and enforce SSH inbound on VTY lines.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.telnet_enabled == true",
+              "adapter": "huawei-vrp"
+            },
+            "remediation_plan": {
+              "vendor": "Huawei",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "undo telnet server enable",
+                "user-interface vty 0 4",
+                "protocol inbound ssh"
+              ],
+              "rollback": [
+                "telnet server enable",
+                "user-interface vty 0 4",
+                "protocol inbound all"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-002",
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "category": "cleartext_management",
+            "severity": "high",
+            "title": "Unencrypted HTTP / FTP / API management service enabled",
+            "description": "Plaintext management services expose credentials and configuration traffic.",
+            "remediation": "Disable unencrypted HTTP web management service.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.http_enabled == true || facts.ftp_enabled == true || facts.cleartext_api_enabled == true",
+              "adapter": "huawei-vrp"
+            },
+            "remediation_plan": {
+              "vendor": "Huawei",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "undo http server enable"
+              ],
+              "rollback": [
+                "http server enable"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-004",
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "category": "weak_ssh",
+            "severity": "high",
+            "title": "Legacy SSHv1 or weak SSH cryptographic profile enabled",
+            "description": "SSHv1 or non-hardened SSH parameters expose administrative sessions to downgrade and crypto attacks.",
+            "remediation": "Disable SSHv1.x backward compatibility.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.ssh_v1_enabled == true || facts.ssh_strong_crypto == false",
+              "adapter": "huawei-vrp"
+            },
+            "remediation_plan": {
+              "vendor": "Huawei",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "undo ssh server compatible-ssh1x enable"
+              ],
+              "rollback": [
+                "ssh server compatible-ssh1x enable"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-006",
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "category": "access_control",
+            "severity": "medium",
+            "title": "Management VTY / SSH access not restricted by ACL",
+            "description": "Unrestricted administrative access increases exposure to brute-force and lateral movement.",
+            "remediation": "Bind an inbound ACL to user-interface vty 0 4.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.vty_acl_configured == false",
+              "adapter": "huawei-vrp"
+            },
+            "remediation_plan": {
+              "vendor": "Huawei",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "acl 2000",
+                "rule 5 permit source 192.0.2.0 0.0.0.255",
+                "user-interface vty 0 4",
+                "acl 2000 inbound"
+              ],
+              "rollback": [
+                "user-interface vty 0 4",
+                "undo acl 2000 inbound"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-003",
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "category": "legacy_snmp",
+            "severity": "high",
+            "title": "Legacy SNMPv1/v2c enabled without SNMPv3 authPriv",
+            "description": "Community-based SNMP lacks authenticated encryption and leaks network telemetry.",
+            "remediation": "Restrict SNMP agent to SNMPv3 authPriv exclusively.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.snmp_legacy_enabled == true && facts.snmp_default_community == false && facts.snmp_rw_enabled == false",
+              "adapter": "huawei-vrp"
+            },
+            "remediation_plan": {
+              "vendor": "Huawei",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "snmp-agent sys-info version v3",
+                "undo snmp-agent sys-info version v1 v2c"
+              ],
+              "rollback": [
+                "snmp-agent sys-info version v2c v3"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-007",
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "category": "observability",
+            "severity": "low",
+            "title": "Remote Syslog server not configured",
+            "description": "Local-only logs are lost on reboot or compromised during an incident.",
+            "remediation": "Enable info-center and configure a central loghost.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.syslog_configured == false",
+              "adapter": "huawei-vrp"
+            },
+            "remediation_plan": {
+              "vendor": "Huawei",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "info-center enable",
+                "info-center loghost 192.0.2.50"
+              ],
+              "rollback": [
+                "undo info-center loghost 192.0.2.50"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-008",
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "category": "observability",
+            "severity": "low",
+            "title": "NTP time synchronization not configured",
+            "description": "Unsynchronized clocks invalidate forensic timelines and certificate validation.",
+            "remediation": "Configure NTP unicast-server synchronization.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.ntp_configured == false",
+              "adapter": "huawei-vrp"
+            },
+            "remediation_plan": {
+              "vendor": "Huawei",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "ntp-service unicast-server 192.0.2.123"
+              ],
+              "rollback": [
+                "undo ntp-service unicast-server 192.0.2.123"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          }
+        ],
+        "ipoe_events": [
+          {
+            "event_time": "2026-12-22T21:15:00.859894Z",
+            "actor_identity": "demo-rfc5737",
+            "policy_ref": "DEMO-RFC5737-BEFORE",
+            "action_type": "offline_parse",
+            "target_ref": "HUAWEI-AGG-POP-BETA-NE40E",
+            "outcome": "allowed",
+            "evidence_hash": "sha256:5586f16d451a55eb6b719f921631eb4edc4ef47d801cfcfe6cf40d4d5c993b10",
+            "details": {
+              "adapter": "huawei-vrp",
+              "adapter_version": "0.2.0",
+              "filename": "huawei_agg_ne40e.cfg",
+              "assets_count": 1,
+              "crypto_findings_count": 2,
+              "audit_findings_count": 8,
+              "adapter_events_count": 0,
+              "context": {
+                "pqc_profile": "standard"
+              }
+            }
+          }
+        ],
+        "unparsed_lines": [],
+        "parsed_facts": {
+          "vendor": "Huawei",
+          "adapter": "huawei-vrp",
+          "hostname": "Agg-POP-Beta-NE40E",
+          "os_version": "VRP (R) software, Version 8.21 (NE40E V800R021C10)",
+          "mgmt_ip": "10.20.0.20",
+          "telnet_enabled": true,
+          "http_enabled": true,
+          "ftp_enabled": false,
+          "cleartext_api_enabled": false,
+          "cleartext_services_count": 0,
+          "snmp_legacy_enabled": true,
+          "snmp_default_community": false,
+          "snmp_rw_enabled": false,
+          "ssh_v1_enabled": true,
+          "ssh_strong_crypto": true,
+          "password_encryption_enabled": true,
+          "aaa_configured": false,
+          "ntp_configured": false,
+          "syslog_configured": false,
+          "vty_acl_configured": false,
+          "bgp_configured": false,
+          "bgp_auth_configured": true,
+          "unparsed_count": 0
+        }
+      },
+      {
+        "adapter_name": "juniper-junos",
+        "adapter_version": "0.2.0",
+        "assets": [
+          {
+            "external_id": "JUNIPER-PE-EPSILON-MX204",
+            "name": "PE-Epsilon-MX204",
+            "asset_type": "router",
+            "vendor": "Juniper",
+            "model": "Junos MX/SRX Node",
+            "os_version": "Junos 23.4R2-S2",
+            "mgmt_ip": "10.20.0.50",
+            "metadata": {
+              "source_file": "juniper_pe_rtr.conf",
+              "parser": "juniper-junos"
+            }
+          }
+        ],
+        "links": [],
+        "crypto_findings": [
+          {
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "protocol": "SSH",
+            "algorithm": "RSA",
+            "key_size_bits": null,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures. Value not read in the artifact: confirm it on the device.",
+            "evidence_level": "inferred",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "Juniper",
+              "basis": "Junos SSH enabled; host key size not explicit in export."
+            }
+          },
+          {
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "protocol": "IPsec IKEv2",
+            "algorithm": "DH-MODP-2048",
+            "key_size_bits": 2048,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "DH is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203), hybrid first (X25519MLKEM768 for TLS/OpenSSH 10.6, RFC 9370 for IKEv2). For legacy routers/VSAT modems lacking ML-KEM firmware before 2030, activate IKEv2 Post-Quantum Pre-Shared Keys (RFC 8784 PPK) immediately to block Harvest-Now-Decrypt-Later.",
+            "evidence_level": "observed",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "Juniper",
+              "dh_group": "group14"
+            }
+          }
+        ],
+        "audit_findings": [
+          {
+            "rule_id": "SER-NET-009",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "aaa_hardening",
+            "severity": "medium",
+            "title": "Centralized AAA authentication not configured",
+            "description": "Relying exclusively on local accounts prevents centralized revocation and auditing.",
+            "remediation": "Configure centralized TACACS+/RADIUS authentication with local fallback.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.aaa_configured == false",
+              "adapter": "juniper-junos"
+            },
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "set system authentication-order [ tacplus password ]",
+                "set system tacplus-server 192.0.2.60 secret <STRONG_KEY>"
+              ],
+              "rollback": [
+                "delete system authentication-order"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-010",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "routing_security",
+            "severity": "high",
+            "title": "BGP session configured without peer authentication",
+            "description": "Unauthenticated BGP peering is vulnerable to TCP reset and route injection attacks.",
+            "remediation": "Configure authentication-key on Junos BGP groups.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.bgp_configured == true && facts.bgp_auth_configured == false",
+              "adapter": "juniper-junos"
+            },
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "set protocols bgp group <GROUP> authentication-key <STRONG_KEY>"
+              ],
+              "rollback": [
+                "delete protocols bgp group <GROUP> authentication-key"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-001",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "cleartext_management",
+            "severity": "critical",
+            "title": "Cleartext Telnet management enabled",
+            "description": "Telnet transmits administrative credentials and sessions in cleartext.",
+            "remediation": "Delete Telnet service and enforce SSHv2 management on Junos.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.telnet_enabled == true",
+              "adapter": "juniper-junos"
+            },
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "delete system services telnet",
+                "set system services ssh protocol-version v2"
+              ],
+              "rollback": [
+                "set system services telnet"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-002",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "cleartext_management",
+            "severity": "high",
+            "title": "Unencrypted HTTP / FTP / API management service enabled",
+            "description": "Plaintext management services expose credentials and configuration traffic.",
+            "remediation": "Disable unencrypted HTTP web-management and FTP services on Junos.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.http_enabled == true || facts.ftp_enabled == true || facts.cleartext_api_enabled == true",
+              "adapter": "juniper-junos"
+            },
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "delete system services web-management http",
+                "delete system services ftp"
+              ],
+              "rollback": [
+                "set system services web-management http"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-004",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "weak_ssh",
+            "severity": "high",
+            "title": "Legacy SSHv1 or weak SSH cryptographic profile enabled",
+            "description": "SSHv1 or non-hardened SSH parameters expose administrative sessions to downgrade and crypto attacks.",
+            "remediation": "Enforce SSH protocol-version v2 exclusively on Junos.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.ssh_v1_enabled == true || facts.ssh_strong_crypto == false",
+              "adapter": "juniper-junos"
+            },
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "set system services ssh protocol-version v2"
+              ],
+              "rollback": [
+                "delete system services ssh protocol-version"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-006",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "access_control",
+            "severity": "medium",
+            "title": "Management VTY / SSH access not restricted by ACL",
+            "description": "Unrestricted administrative access increases exposure to brute-force and lateral movement.",
+            "remediation": "Apply a loopback firewall input filter restricting management access.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.vty_acl_configured == false",
+              "adapter": "juniper-junos"
+            },
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "set firewall family inet filter MGMT-IN term ALLOW from source-address 192.0.2.0/24",
+                "set interfaces lo0 unit 0 family inet filter input MGMT-IN"
+              ],
+              "rollback": [
+                "delete interfaces lo0 unit 0 family inet filter input MGMT-IN"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-003",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "legacy_snmp",
+            "severity": "critical",
+            "title": "Default or Read-Write SNMPv1/v2c community configured",
+            "description": "Default ('public'/'private') or RW SNMPv1/v2c communities allow trivial reconnaissance or unauthorized reconfiguration.",
+            "remediation": "Immediately delete default/RW SNMP communities and enforce SNMPv3.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.snmp_legacy_enabled == true && (facts.snmp_default_community == true || facts.snmp_rw_enabled == true)",
+              "adapter": "juniper-junos"
+            },
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "delete snmp community public",
+                "set snmp v3 usm local-engine user seralis-v3 privacy-aes128 privacy-password <STRONG_KEY>"
+              ],
+              "rollback": [
+                "rollback 1"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-007",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "observability",
+            "severity": "low",
+            "title": "Remote Syslog server not configured",
+            "description": "Local-only logs are lost on reboot or compromised during an incident.",
+            "remediation": "Configure a remote syslog host on Junos.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.syslog_configured == false",
+              "adapter": "juniper-junos"
+            },
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "set system syslog host 192.0.2.50 any info"
+              ],
+              "rollback": [
+                "delete system syslog host 192.0.2.50"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-008",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "observability",
+            "severity": "low",
+            "title": "NTP time synchronization not configured",
+            "description": "Unsynchronized clocks invalidate forensic timelines and certificate validation.",
+            "remediation": "Configure authenticated NTP server synchronization on Junos.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.ntp_configured == false",
+              "adapter": "juniper-junos"
+            },
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "set system ntp server 192.0.2.123"
+              ],
+              "rollback": [
+                "delete system ntp server 192.0.2.123"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-L23-002",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "routing_security",
+            "severity": "high",
+            "title": "OSPF routing domain configured without cryptographic authentication",
+            "description": "Unauthenticated OSPF adjacencies allow rogue route injection on broadcast and backhaul segments.",
+            "remediation": "Enable OSPF HMAC-SHA / MD5 authentication on all active interfaces.",
+            "evidence_level": "observed",
+            "evidence": {},
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "Enable OSPF area/interface cryptographic authentication (SHA/MD5)."
+              ],
+              "rollback": [
+                "Revert OSPF authentication during planned maintenance window."
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-L23-003",
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "category": "routing_security",
+            "severity": "medium",
+            "title": "BGP session configured without maximum-prefix safeguard",
+            "description": "Without a prefix limit, a misconfigured peer route leak can exhaust router RIB/FIB memory and collapse core routing.",
+            "remediation": "Configure per-peer maximum-prefix / prefix-limit with warning threshold.",
+            "evidence_level": "observed",
+            "evidence": {},
+            "remediation_plan": {
+              "vendor": "Juniper",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "Configure neighbor maximum-prefix / prefix-limit (e.g. 5000 80%)."
+              ],
+              "rollback": [
+                "Remove maximum-prefix limit if peer baseline exceeds cap."
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          }
+        ],
+        "ipoe_events": [
+          {
+            "event_time": "2026-12-22T21:15:00.867075Z",
+            "actor_identity": "demo-rfc5737",
+            "policy_ref": "DEMO-RFC5737-BEFORE",
+            "action_type": "offline_parse",
+            "target_ref": "JUNIPER-PE-EPSILON-MX204",
+            "outcome": "allowed",
+            "evidence_hash": "sha256:64c59877234a04a3f378dff120f9c7814c7e56f43d556ca5150fda52bd3c519f",
+            "details": {
+              "adapter": "juniper-junos",
+              "adapter_version": "0.2.0",
+              "filename": "juniper_pe_rtr.conf",
+              "assets_count": 1,
+              "crypto_findings_count": 2,
+              "audit_findings_count": 9,
+              "adapter_events_count": 0,
+              "context": {
+                "pqc_profile": "standard"
+              }
+            }
+          }
+        ],
+        "unparsed_lines": [],
+        "parsed_facts": {
+          "vendor": "Juniper",
+          "adapter": "juniper-junos",
+          "hostname": "PE-Epsilon-MX204",
+          "os_version": "Junos 23.4R2-S2",
+          "mgmt_ip": "10.20.0.50",
+          "telnet_enabled": true,
+          "http_enabled": true,
+          "ftp_enabled": false,
+          "cleartext_api_enabled": false,
+          "cleartext_services_count": 0,
+          "snmp_legacy_enabled": true,
+          "snmp_default_community": true,
+          "snmp_rw_enabled": true,
+          "ssh_v1_enabled": true,
+          "ssh_strong_crypto": false,
+          "password_encryption_enabled": true,
+          "aaa_configured": false,
+          "ntp_configured": false,
+          "syslog_configured": false,
+          "vty_acl_configured": false,
+          "bgp_configured": true,
+          "bgp_auth_configured": false,
+          "unparsed_count": 0
+        }
+      },
+      {
+        "adapter_name": "mikrotik-routeros",
+        "adapter_version": "0.2.0",
+        "assets": [
+          {
+            "external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "name": "Edge-POP-Gamma-CCR",
+            "asset_type": "router",
+            "vendor": "MikroTik",
+            "model": "CCR2216-1G-12XS-2XQ",
+            "os_version": "RouterOS 7.16",
+            "mgmt_ip": "10.20.0.30",
+            "metadata": {
+              "source_file": "mikrotik_edge_ccr.rsc",
+              "parser": "mikrotik-routeros"
+            }
+          }
+        ],
+        "links": [],
+        "crypto_findings": [
+          {
+            "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "protocol": "SSH",
+            "algorithm": "RSA",
+            "key_size_bits": null,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures. Value not read in the artifact: confirm it on the device.",
+            "evidence_level": "inferred",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "MikroTik",
+              "strong_crypto": false,
+              "host_key_type": null,
+              "host_key_size": null
+            }
+          }
+        ],
+        "audit_findings": [
+          {
+            "rule_id": "SER-NET-009",
+            "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "category": "aaa_hardening",
+            "severity": "medium",
+            "title": "Centralized AAA authentication not configured",
+            "description": "Relying exclusively on local accounts prevents centralized revocation and auditing.",
+            "remediation": "Enable centralized RADIUS user authentication with local fallback.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.aaa_configured == false",
+              "adapter": "mikrotik-routeros"
+            },
+            "remediation_plan": {
+              "vendor": "MikroTik",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "/user aaa set use-radius=yes"
+              ],
+              "rollback": [
+                "/user aaa set use-radius=no"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-001",
+            "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "category": "cleartext_management",
+            "severity": "critical",
+            "title": "Cleartext Telnet management enabled",
+            "description": "Telnet transmits administrative credentials and sessions in cleartext.",
+            "remediation": "Disable RouterOS Telnet service in /ip service.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.telnet_enabled == true",
+              "adapter": "mikrotik-routeros"
+            },
+            "remediation_plan": {
+              "vendor": "MikroTik",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "/ip service set telnet disabled=yes"
+              ],
+              "rollback": [
+                "/ip service set telnet disabled=no"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-002",
+            "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "category": "cleartext_management",
+            "severity": "high",
+            "title": "Unencrypted HTTP / FTP / API management service enabled",
+            "description": "Plaintext management services expose credentials and configuration traffic.",
+            "remediation": "Disable plaintext ftp, www and api services and restrict SSH/Winbox via ACL.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.http_enabled == true || facts.ftp_enabled == true || facts.cleartext_api_enabled == true",
+              "adapter": "mikrotik-routeros"
+            },
+            "remediation_plan": {
+              "vendor": "MikroTik",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "/ip service set ftp disabled=yes",
+                "/ip service set www disabled=yes",
+                "/ip service set api disabled=yes"
+              ],
+              "rollback": [
+                "/ip service set www disabled=no"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-004",
+            "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "category": "weak_ssh",
+            "severity": "high",
+            "title": "Legacy SSHv1 or weak SSH cryptographic profile enabled",
+            "description": "SSHv1 or non-hardened SSH parameters expose administrative sessions to downgrade and crypto attacks.",
+            "remediation": "Enforce strong-crypto=yes on RouterOS SSH daemon.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.ssh_v1_enabled == true || facts.ssh_strong_crypto == false",
+              "adapter": "mikrotik-routeros"
+            },
+            "remediation_plan": {
+              "vendor": "MikroTik",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "/ip ssh set strong-crypto=yes"
+              ],
+              "rollback": [
+                "/ip ssh set strong-crypto=no"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-006",
+            "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "category": "access_control",
+            "severity": "medium",
+            "title": "Management VTY / SSH access not restricted by ACL",
+            "description": "Unrestricted administrative access increases exposure to brute-force and lateral movement.",
+            "remediation": "Restrict /ip service ssh with an explicit management address= subnet.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.vty_acl_configured == false",
+              "adapter": "mikrotik-routeros"
+            },
+            "remediation_plan": {
+              "vendor": "MikroTik",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "/ip service set ssh address=192.0.2.0/24"
+              ],
+              "rollback": [
+                "/ip service set ssh address=0.0.0.0/0"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-003",
+            "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "category": "legacy_snmp",
+            "severity": "critical",
+            "title": "Default or Read-Write SNMPv1/v2c community configured",
+            "description": "Default ('public'/'private') or RW SNMPv1/v2c communities allow trivial reconnaissance or unauthorized reconfiguration.",
+            "remediation": "Rename default public community and enforce security=private (SNMPv3).",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.snmp_legacy_enabled == true && (facts.snmp_default_community == true || facts.snmp_rw_enabled == true)",
+              "adapter": "mikrotik-routeros"
+            },
+            "remediation_plan": {
+              "vendor": "MikroTik",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "/snmp community set [ find name=public ] name=seralis-v3 security=private"
+              ],
+              "rollback": [
+                "/snmp community set [ find name=seralis-v3 ] name=public security=none"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-007",
+            "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "category": "observability",
+            "severity": "low",
+            "title": "Remote Syslog server not configured",
+            "description": "Local-only logs are lost on reboot or compromised during an incident.",
+            "remediation": "Configure remote syslog logging action.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.syslog_configured == false",
+              "adapter": "mikrotik-routeros"
+            },
+            "remediation_plan": {
+              "vendor": "MikroTik",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "/system logging action set remote remote=192.0.2.50",
+                "/system logging add topics=info action=remote"
+              ],
+              "rollback": [
+                "/system logging remove [ find action=remote ]"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-008",
+            "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "category": "observability",
+            "severity": "low",
+            "title": "NTP time synchronization not configured",
+            "description": "Unsynchronized clocks invalidate forensic timelines and certificate validation.",
+            "remediation": "Enable RouterOS NTP client pointing to trusted NTP servers.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.ntp_configured == false",
+              "adapter": "mikrotik-routeros"
+            },
+            "remediation_plan": {
+              "vendor": "MikroTik",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "/system ntp client set enabled=yes",
+                "/system ntp client servers add address=192.0.2.123"
+              ],
+              "rollback": [
+                "/system ntp client set enabled=no"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          }
+        ],
+        "ipoe_events": [
+          {
+            "event_time": "2026-12-22T21:15:00.872838Z",
+            "actor_identity": "demo-rfc5737",
+            "policy_ref": "DEMO-RFC5737-BEFORE",
+            "action_type": "offline_parse",
+            "target_ref": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "outcome": "allowed",
+            "evidence_hash": "sha256:f1e4926291c62d7c2443dce6ac7002060fe06c6c9d4785e0d6d98b98bacd0525",
+            "details": {
+              "adapter": "mikrotik-routeros",
+              "adapter_version": "0.2.0",
+              "filename": "mikrotik_edge_ccr.rsc",
+              "assets_count": 1,
+              "crypto_findings_count": 1,
+              "audit_findings_count": 8,
+              "adapter_events_count": 0,
+              "context": {
+                "pqc_profile": "standard"
+              }
+            }
+          }
+        ],
+        "unparsed_lines": [],
+        "parsed_facts": {
+          "vendor": "MikroTik",
+          "adapter": "mikrotik-routeros",
+          "hostname": "Edge-POP-Gamma-CCR",
+          "os_version": "RouterOS 7.16",
+          "mgmt_ip": "10.20.0.30",
+          "telnet_enabled": true,
+          "http_enabled": true,
+          "ftp_enabled": true,
+          "cleartext_api_enabled": true,
+          "cleartext_services_count": 0,
+          "snmp_legacy_enabled": true,
+          "snmp_default_community": true,
+          "snmp_rw_enabled": false,
+          "ssh_v1_enabled": false,
+          "ssh_strong_crypto": false,
+          "password_encryption_enabled": true,
+          "aaa_configured": false,
+          "ntp_configured": false,
+          "syslog_configured": false,
+          "vty_acl_configured": false,
+          "bgp_configured": false,
+          "bgp_auth_configured": true,
+          "unparsed_count": 0
+        }
+      },
+      {
+        "adapter_name": "zte-zxros",
+        "adapter_version": "0.2.0",
+        "assets": [
+          {
+            "external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "name": "Core-PE-Delta-ZTE",
+            "asset_type": "router",
+            "vendor": "ZTE",
+            "model": "ZXR10 M6000-S",
+            "os_version": "ZXROS V6.0",
+            "mgmt_ip": "10.20.0.40",
+            "metadata": {
+              "source_file": "zte_pe_m6000s.cfg",
+              "parser": "zte-zxros"
+            }
+          }
+        ],
+        "links": [],
+        "crypto_findings": [
+          {
+            "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "protocol": "SSH",
+            "algorithm": "RSA-1024",
+            "key_size_bits": 1024,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "critical",
+            "remediation": "1024-bit key is already below the classical minimum (2048 bits): replace it now. RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures.",
+            "evidence_level": "observed",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "ZTE",
+              "line": "crypto key generate rsa 1024",
+              "basis": null
+            }
+          }
+        ],
+        "audit_findings": [
+          {
+            "rule_id": "SER-NET-009",
+            "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "category": "aaa_hardening",
+            "severity": "medium",
+            "title": "Centralized AAA authentication not configured",
+            "description": "Relying exclusively on local accounts prevents centralized revocation and auditing.",
+            "remediation": "Configure centralized AAA authentication template with local fallback.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.aaa_configured == false",
+              "adapter": "zte-zxros"
+            },
+            "remediation_plan": {
+              "vendor": "ZTE",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "aaa-authentication-template 1",
+                "aaa-authentication-type tacacs local"
+              ],
+              "rollback": [
+                "no aaa-authentication-template 1"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-001",
+            "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "category": "cleartext_management",
+            "severity": "critical",
+            "title": "Cleartext Telnet management enabled",
+            "description": "Telnet transmits administrative credentials and sessions in cleartext.",
+            "remediation": "Disable Telnet server and enforce SSHv2 management only.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.telnet_enabled == true",
+              "adapter": "zte-zxros"
+            },
+            "remediation_plan": {
+              "vendor": "ZTE",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "no telnet-server enable",
+                "ssh server version 2"
+              ],
+              "rollback": [
+                "telnet-server enable"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-004",
+            "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "category": "weak_ssh",
+            "severity": "high",
+            "title": "Legacy SSHv1 or weak SSH cryptographic profile enabled",
+            "description": "SSHv1 or non-hardened SSH parameters expose administrative sessions to downgrade and crypto attacks.",
+            "remediation": "Enforce SSH server version 2 exclusively.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.ssh_v1_enabled == true || facts.ssh_strong_crypto == false",
+              "adapter": "zte-zxros"
+            },
+            "remediation_plan": {
+              "vendor": "ZTE",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "ssh server version 2"
+              ],
+              "rollback": [
+                "ssh server version 1"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-006",
+            "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "category": "access_control",
+            "severity": "medium",
+            "title": "Management VTY / SSH access not restricted by ACL",
+            "description": "Unrestricted administrative access increases exposure to brute-force and lateral movement.",
+            "remediation": "Restrict SSH/VTY management access with a management ACL.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.vty_acl_configured == false",
+              "adapter": "zte-zxros"
+            },
+            "remediation_plan": {
+              "vendor": "ZTE",
+              "risk": "LOCKOUT_RISK",
+              "commands": [
+                "ipv4-access-list MGMT-IN",
+                "rule 10 permit 192.0.2.0 0.0.0.255",
+                "ssh server ipv4-access-class MGMT-IN"
+              ],
+              "rollback": [
+                "no ssh server ipv4-access-class"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-003",
+            "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "category": "legacy_snmp",
+            "severity": "critical",
+            "title": "Default or Read-Write SNMPv1/v2c community configured",
+            "description": "Default ('public'/'private') or RW SNMPv1/v2c communities allow trivial reconnaissance or unauthorized reconfiguration.",
+            "remediation": "Immediately remove default/RW SNMP communities and enable SNMPv3 authPriv.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.snmp_legacy_enabled == true && (facts.snmp_default_community == true || facts.snmp_rw_enabled == true)",
+              "adapter": "zte-zxros"
+            },
+            "remediation_plan": {
+              "vendor": "ZTE",
+              "risk": "MAINTENANCE_WINDOW",
+              "commands": [
+                "no snmp-server community public",
+                "snmp-server group SERALIS-V3 v3 priv"
+              ],
+              "rollback": [
+                "no snmp-server group SERALIS-V3 v3 priv"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-007",
+            "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "category": "observability",
+            "severity": "low",
+            "title": "Remote Syslog server not configured",
+            "description": "Local-only logs are lost on reboot or compromised during an incident.",
+            "remediation": "Configure a remote syslog collector host.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.syslog_configured == false",
+              "adapter": "zte-zxros"
+            },
+            "remediation_plan": {
+              "vendor": "ZTE",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "logging syslog-server 192.0.2.50"
+              ],
+              "rollback": [
+                "no logging syslog-server 192.0.2.50"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          },
+          {
+            "rule_id": "SER-NET-008",
+            "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "category": "observability",
+            "severity": "low",
+            "title": "NTP time synchronization not configured",
+            "description": "Unsynchronized clocks invalidate forensic timelines and certificate validation.",
+            "remediation": "Configure NTP server synchronization.",
+            "evidence_level": "observed",
+            "evidence": {
+              "rule_condition_cel": "facts.ntp_configured == false",
+              "adapter": "zte-zxros"
+            },
+            "remediation_plan": {
+              "vendor": "ZTE",
+              "risk": "SAFE_LIVE",
+              "commands": [
+                "ntp server 192.0.2.123"
+              ],
+              "rollback": [
+                "no ntp server 192.0.2.123"
+              ],
+              "dry_run_warning": "DRY-RUN ONLY [SG-04]: validate commands in staging or a maintenance window before applying. Seralis v1 never auto-applies changes to network devices."
+            }
+          }
+        ],
+        "ipoe_events": [
+          {
+            "event_time": "2026-12-22T21:15:00.878140Z",
+            "actor_identity": "demo-rfc5737",
+            "policy_ref": "DEMO-RFC5737-BEFORE",
+            "action_type": "offline_parse",
+            "target_ref": "ZTE-CORE-PE-DELTA-ZTE",
+            "outcome": "allowed",
+            "evidence_hash": "sha256:816493a733098f87878d00d5dbe3dde2a731dd9a2a8a6784f56aee95fce3445b",
+            "details": {
+              "adapter": "zte-zxros",
+              "adapter_version": "0.2.0",
+              "filename": "zte_pe_m6000s.cfg",
+              "assets_count": 1,
+              "crypto_findings_count": 1,
+              "audit_findings_count": 7,
+              "adapter_events_count": 0,
+              "context": {
+                "pqc_profile": "standard"
+              }
+            }
+          }
+        ],
+        "unparsed_lines": [],
+        "parsed_facts": {
+          "vendor": "ZTE",
+          "adapter": "zte-zxros",
+          "hostname": "Core-PE-Delta-ZTE",
+          "os_version": "ZXROS V6.0",
+          "mgmt_ip": "10.20.0.40",
+          "telnet_enabled": true,
+          "http_enabled": false,
+          "ftp_enabled": false,
+          "cleartext_api_enabled": false,
+          "cleartext_services_count": 0,
+          "snmp_legacy_enabled": true,
+          "snmp_default_community": true,
+          "snmp_rw_enabled": false,
+          "ssh_v1_enabled": true,
+          "ssh_strong_crypto": true,
+          "password_encryption_enabled": true,
+          "aaa_configured": false,
+          "ntp_configured": false,
+          "syslog_configured": false,
+          "vty_acl_configured": false,
+          "bgp_configured": false,
+          "bgp_auth_configured": true,
+          "unparsed_count": 0
+        }
+      }
+    ],
+    "skipped": []
+  },
+  "after": {
+    "generated_at": "2026-12-22T21:15:00.928506Z",
+    "actor_identity": "demo-rfc5737",
+    "policy_ref": "DEMO-RFC5737-AFTER",
+    "target_path": "demo/rfc5737_hardened",
+    "summary": {
+      "files_scanned": 5,
+      "files_skipped": 0,
+      "assets_count": 5,
+      "audit_findings_count": 0,
+      "crypto_findings_count": 6,
+      "pqc_vulnerable_count": 6,
+      "pqc_readiness_score": "25.00",
+      "pqc_critical_count": 0,
+      "pqc_policy_reference": "NIST IR 8547",
+      "pqc_policy_published_date": "2026-10-27",
+      "crypto_not_observed_count": 0,
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "results": [
+      {
+        "adapter_name": "cisco-ios",
+        "adapter_version": "0.2.0",
+        "assets": [
+          {
+            "external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "name": "Core-DC-Alpha-RtrA",
+            "asset_type": "router",
+            "vendor": "Cisco",
+            "model": "IOS/IOS-XE Node",
+            "os_version": "IOS/IOS-XE 17.12",
+            "mgmt_ip": "10.20.0.10",
+            "metadata": {
+              "source_file": "cisco_core_rtr.cfg",
+              "parser": "cisco-ios"
+            }
+          }
+        ],
+        "links": [],
+        "crypto_findings": [
+          {
+            "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "protocol": "SSH",
+            "algorithm": "RSA-3072",
+            "key_size_bits": 3072,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures.",
+            "evidence_level": "observed",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "Cisco",
+              "line": "crypto key generate rsa modulus 3072"
+            }
+          }
+        ],
+        "audit_findings": [],
+        "ipoe_events": [
+          {
+            "event_time": "2026-12-22T21:15:00.911101Z",
+            "actor_identity": "demo-rfc5737",
+            "policy_ref": "DEMO-RFC5737-AFTER",
+            "action_type": "offline_parse",
+            "target_ref": "CISCO-CORE-DC-ALPHA-RTRA",
+            "outcome": "allowed",
+            "evidence_hash": "sha256:21b6890da55f6046df2d29f108e34cd34ba2b0d3fd9fcaaf2ab4a6276c95100f",
+            "details": {
+              "adapter": "cisco-ios",
+              "adapter_version": "0.2.0",
+              "filename": "cisco_core_rtr.cfg",
+              "assets_count": 1,
+              "crypto_findings_count": 1,
+              "audit_findings_count": 0,
+              "adapter_events_count": 0,
+              "context": {
+                "pqc_profile": "standard"
+              }
+            }
+          }
+        ],
+        "unparsed_lines": [],
+        "parsed_facts": {
+          "vendor": "Cisco",
+          "adapter": "cisco-ios",
+          "hostname": "Core-DC-Alpha-RtrA",
+          "os_version": "IOS/IOS-XE 17.12",
+          "mgmt_ip": "10.20.0.10",
+          "telnet_enabled": false,
+          "http_enabled": false,
+          "ftp_enabled": false,
+          "cleartext_api_enabled": false,
+          "cleartext_services_count": 0,
+          "snmp_legacy_enabled": false,
+          "snmp_default_community": false,
+          "snmp_rw_enabled": false,
+          "ssh_v1_enabled": false,
+          "ssh_strong_crypto": true,
+          "password_encryption_enabled": true,
+          "aaa_configured": true,
+          "ntp_configured": true,
+          "syslog_configured": true,
+          "vty_acl_configured": true,
+          "bgp_configured": false,
+          "bgp_auth_configured": true,
+          "unparsed_count": 0
+        }
+      },
+      {
+        "adapter_name": "huawei-vrp",
+        "adapter_version": "0.2.0",
+        "assets": [
+          {
+            "external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "name": "Agg-POP-Beta-NE40E",
+            "asset_type": "router",
+            "vendor": "Huawei",
+            "model": "VRP Network Node",
+            "os_version": "VRP (R) software, Version 8.21 (NE40E V800R021C10)",
+            "mgmt_ip": "10.20.0.20",
+            "metadata": {
+              "source_file": "huawei_agg_ne40e.cfg",
+              "parser": "huawei-vrp"
+            }
+          }
+        ],
+        "links": [],
+        "crypto_findings": [
+          {
+            "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+            "protocol": "SSH/STelnet",
+            "algorithm": "RSA-3072",
+            "key_size_bits": 3072,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures.",
+            "evidence_level": "observed",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "Huawei",
+              "line": "rsa local-key-pair create 3072",
+              "basis": null
+            }
+          }
+        ],
+        "audit_findings": [],
+        "ipoe_events": [
+          {
+            "event_time": "2026-12-22T21:15:00.916201Z",
+            "actor_identity": "demo-rfc5737",
+            "policy_ref": "DEMO-RFC5737-AFTER",
+            "action_type": "offline_parse",
+            "target_ref": "HUAWEI-AGG-POP-BETA-NE40E",
+            "outcome": "allowed",
+            "evidence_hash": "sha256:4350103f7c5c314b0d37caa58f46b74cdfc787b9f6deb20912cfceeedcb7725f",
+            "details": {
+              "adapter": "huawei-vrp",
+              "adapter_version": "0.2.0",
+              "filename": "huawei_agg_ne40e.cfg",
+              "assets_count": 1,
+              "crypto_findings_count": 1,
+              "audit_findings_count": 0,
+              "adapter_events_count": 0,
+              "context": {
+                "pqc_profile": "standard"
+              }
+            }
+          }
+        ],
+        "unparsed_lines": [],
+        "parsed_facts": {
+          "vendor": "Huawei",
+          "adapter": "huawei-vrp",
+          "hostname": "Agg-POP-Beta-NE40E",
+          "os_version": "VRP (R) software, Version 8.21 (NE40E V800R021C10)",
+          "mgmt_ip": "10.20.0.20",
+          "telnet_enabled": false,
+          "http_enabled": false,
+          "ftp_enabled": false,
+          "cleartext_api_enabled": false,
+          "cleartext_services_count": 0,
+          "snmp_legacy_enabled": false,
+          "snmp_default_community": false,
+          "snmp_rw_enabled": false,
+          "ssh_v1_enabled": false,
+          "ssh_strong_crypto": true,
+          "password_encryption_enabled": true,
+          "aaa_configured": true,
+          "ntp_configured": true,
+          "syslog_configured": true,
+          "vty_acl_configured": true,
+          "bgp_configured": false,
+          "bgp_auth_configured": true,
+          "unparsed_count": 0
+        }
+      },
+      {
+        "adapter_name": "juniper-junos",
+        "adapter_version": "0.2.0",
+        "assets": [
+          {
+            "external_id": "JUNIPER-PE-EPSILON-MX204",
+            "name": "PE-Epsilon-MX204",
+            "asset_type": "router",
+            "vendor": "Juniper",
+            "model": "Junos MX/SRX Node",
+            "os_version": "Junos 23.4R2-S2",
+            "mgmt_ip": "10.20.0.50",
+            "metadata": {
+              "source_file": "juniper_pe_rtr.conf",
+              "parser": "juniper-junos"
+            }
+          }
+        ],
+        "links": [],
+        "crypto_findings": [
+          {
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "protocol": "SSH",
+            "algorithm": "RSA-2048",
+            "key_size_bits": 2048,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures.",
+            "evidence_level": "observed",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "Juniper",
+              "line": "ssh hostkey-algorithm ssh-rsa-2048"
+            }
+          },
+          {
+            "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+            "protocol": "IPsec IKEv2",
+            "algorithm": "ECDH-P384",
+            "key_size_bits": 384,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "ECDH is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203), hybrid first (X25519MLKEM768 for TLS/OpenSSH 10.6, RFC 9370 for IKEv2). For legacy routers/VSAT modems lacking ML-KEM firmware before 2030, activate IKEv2 Post-Quantum Pre-Shared Keys (RFC 8784 PPK) immediately to block Harvest-Now-Decrypt-Later.",
+            "evidence_level": "observed",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "Juniper",
+              "dh_group": "group20"
+            }
+          }
+        ],
+        "audit_findings": [],
+        "ipoe_events": [
+          {
+            "event_time": "2026-12-22T21:15:00.920380Z",
+            "actor_identity": "demo-rfc5737",
+            "policy_ref": "DEMO-RFC5737-AFTER",
+            "action_type": "offline_parse",
+            "target_ref": "JUNIPER-PE-EPSILON-MX204",
+            "outcome": "allowed",
+            "evidence_hash": "sha256:732728580ac6fa4079388a6e6fd8118e7735bea5f9116a8b8e245ca913e5bc7f",
+            "details": {
+              "adapter": "juniper-junos",
+              "adapter_version": "0.2.0",
+              "filename": "juniper_pe_rtr.conf",
+              "assets_count": 1,
+              "crypto_findings_count": 2,
+              "audit_findings_count": 0,
+              "adapter_events_count": 0,
+              "context": {
+                "pqc_profile": "standard"
+              }
+            }
+          }
+        ],
+        "unparsed_lines": [],
+        "parsed_facts": {
+          "vendor": "Juniper",
+          "adapter": "juniper-junos",
+          "hostname": "PE-Epsilon-MX204",
+          "os_version": "Junos 23.4R2-S2",
+          "mgmt_ip": "10.20.0.50",
+          "telnet_enabled": false,
+          "http_enabled": false,
+          "ftp_enabled": false,
+          "cleartext_api_enabled": false,
+          "cleartext_services_count": 0,
+          "snmp_legacy_enabled": false,
+          "snmp_default_community": false,
+          "snmp_rw_enabled": false,
+          "ssh_v1_enabled": false,
+          "ssh_strong_crypto": true,
+          "password_encryption_enabled": true,
+          "aaa_configured": true,
+          "ntp_configured": true,
+          "syslog_configured": true,
+          "vty_acl_configured": true,
+          "bgp_configured": true,
+          "bgp_auth_configured": true,
+          "unparsed_count": 0
+        }
+      },
+      {
+        "adapter_name": "mikrotik-routeros",
+        "adapter_version": "0.2.0",
+        "assets": [
+          {
+            "external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "name": "Edge-POP-Gamma-CCR",
+            "asset_type": "router",
+            "vendor": "MikroTik",
+            "model": "CCR2216-1G-12XS-2XQ",
+            "os_version": "RouterOS 7.16",
+            "mgmt_ip": "10.20.0.30",
+            "metadata": {
+              "source_file": "mikrotik_edge_ccr.rsc",
+              "parser": "mikrotik-routeros"
+            }
+          }
+        ],
+        "links": [],
+        "crypto_findings": [
+          {
+            "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "protocol": "SSH",
+            "algorithm": "Ed25519",
+            "key_size_bits": 255,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "EDDSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205).",
+            "evidence_level": "observed",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "MikroTik",
+              "strong_crypto": true,
+              "host_key_type": "ed25519",
+              "host_key_size": null
+            }
+          }
+        ],
+        "audit_findings": [],
+        "ipoe_events": [
+          {
+            "event_time": "2026-12-22T21:15:00.924361Z",
+            "actor_identity": "demo-rfc5737",
+            "policy_ref": "DEMO-RFC5737-AFTER",
+            "action_type": "offline_parse",
+            "target_ref": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "outcome": "allowed",
+            "evidence_hash": "sha256:e20a451f15db1610cb466af4db164e1427d568e8263284534da0616f9b839d27",
+            "details": {
+              "adapter": "mikrotik-routeros",
+              "adapter_version": "0.2.0",
+              "filename": "mikrotik_edge_ccr.rsc",
+              "assets_count": 1,
+              "crypto_findings_count": 1,
+              "audit_findings_count": 0,
+              "adapter_events_count": 0,
+              "context": {
+                "pqc_profile": "standard"
+              }
+            }
+          }
+        ],
+        "unparsed_lines": [],
+        "parsed_facts": {
+          "vendor": "MikroTik",
+          "adapter": "mikrotik-routeros",
+          "hostname": "Edge-POP-Gamma-CCR",
+          "os_version": "RouterOS 7.16",
+          "mgmt_ip": "10.20.0.30",
+          "telnet_enabled": false,
+          "http_enabled": false,
+          "ftp_enabled": false,
+          "cleartext_api_enabled": false,
+          "cleartext_services_count": 0,
+          "snmp_legacy_enabled": false,
+          "snmp_default_community": false,
+          "snmp_rw_enabled": false,
+          "ssh_v1_enabled": false,
+          "ssh_strong_crypto": true,
+          "password_encryption_enabled": true,
+          "aaa_configured": true,
+          "ntp_configured": true,
+          "syslog_configured": true,
+          "vty_acl_configured": true,
+          "bgp_configured": false,
+          "bgp_auth_configured": true,
+          "unparsed_count": 0
+        }
+      },
+      {
+        "adapter_name": "zte-zxros",
+        "adapter_version": "0.2.0",
+        "assets": [
+          {
+            "external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "name": "Core-PE-Delta-ZTE",
+            "asset_type": "router",
+            "vendor": "ZTE",
+            "model": "ZXR10 M6000-S",
+            "os_version": "ZXROS V6.0",
+            "mgmt_ip": "10.20.0.40",
+            "metadata": {
+              "source_file": "zte_pe_m6000s.cfg",
+              "parser": "zte-zxros"
+            }
+          }
+        ],
+        "links": [],
+        "crypto_findings": [
+          {
+            "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "protocol": "SSH",
+            "algorithm": "RSA-3072",
+            "key_size_bits": 3072,
+            "pqc_status": "quantum_vulnerable",
+            "severity": "high",
+            "remediation": "RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures.",
+            "evidence_level": "observed",
+            "pqc_deprecated_after": "2030-12-31",
+            "pqc_disallowed_after": "2035-12-31",
+            "pqc_reference": "NIST IR 8547",
+            "raw_evidence": {
+              "vendor": "ZTE",
+              "line": "crypto key generate rsa 3072",
+              "basis": null
+            }
+          }
+        ],
+        "audit_findings": [],
+        "ipoe_events": [
+          {
+            "event_time": "2026-12-22T21:15:00.928347Z",
+            "actor_identity": "demo-rfc5737",
+            "policy_ref": "DEMO-RFC5737-AFTER",
+            "action_type": "offline_parse",
+            "target_ref": "ZTE-CORE-PE-DELTA-ZTE",
+            "outcome": "allowed",
+            "evidence_hash": "sha256:f73aab06d2a944df55f3be265eca5c09b074d0857463f80e506438114f2107ce",
+            "details": {
+              "adapter": "zte-zxros",
+              "adapter_version": "0.2.0",
+              "filename": "zte_pe_m6000s.cfg",
+              "assets_count": 1,
+              "crypto_findings_count": 1,
+              "audit_findings_count": 0,
+              "adapter_events_count": 0,
+              "context": {
+                "pqc_profile": "standard"
+              }
+            }
+          }
+        ],
+        "unparsed_lines": [],
+        "parsed_facts": {
+          "vendor": "ZTE",
+          "adapter": "zte-zxros",
+          "hostname": "Core-PE-Delta-ZTE",
+          "os_version": "ZXROS V6.0",
+          "mgmt_ip": "10.20.0.40",
+          "telnet_enabled": false,
+          "http_enabled": false,
+          "ftp_enabled": false,
+          "cleartext_api_enabled": false,
+          "cleartext_services_count": 0,
+          "snmp_legacy_enabled": false,
+          "snmp_default_community": false,
+          "snmp_rw_enabled": false,
+          "ssh_v1_enabled": false,
+          "ssh_strong_crypto": true,
+          "password_encryption_enabled": true,
+          "aaa_configured": true,
+          "ntp_configured": true,
+          "syslog_configured": true,
+          "vty_acl_configured": true,
+          "bgp_configured": false,
+          "bgp_auth_configured": true,
+          "unparsed_count": 0
+        }
+      }
+    ],
+    "skipped": []
+  },
+  "diff": {
+    "score_before": "24.00",
+    "score_after": "100.00",
+    "score_delta": "76.00",
+    "pqc_vulnerable_before": 7,
+    "pqc_vulnerable_after": 6,
+    "pqc_delta": -1,
+    "resolved": [
+      {
+        "rule_id": "SER-NET-001",
+        "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "severity": "critical",
+        "title": "Cleartext Telnet management enabled"
+      },
+      {
+        "rule_id": "SER-NET-002",
+        "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "severity": "high",
+        "title": "Unencrypted HTTP / FTP / API management service enabled"
+      },
+      {
+        "rule_id": "SER-NET-003",
+        "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "severity": "critical",
+        "title": "Default or Read-Write SNMPv1/v2c community configured"
+      },
+      {
+        "rule_id": "SER-NET-004",
+        "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "severity": "high",
+        "title": "Legacy SSHv1 or weak SSH cryptographic profile enabled"
+      },
+      {
+        "rule_id": "SER-NET-005",
+        "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "severity": "medium",
+        "title": "Password encryption service not enabled"
+      },
+      {
+        "rule_id": "SER-NET-006",
+        "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "severity": "medium",
+        "title": "Management VTY / SSH access not restricted by ACL"
+      },
+      {
+        "rule_id": "SER-NET-007",
+        "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "severity": "low",
+        "title": "Remote Syslog server not configured"
+      },
+      {
+        "rule_id": "SER-NET-008",
+        "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "severity": "low",
+        "title": "NTP time synchronization not configured"
+      },
+      {
+        "rule_id": "SER-NET-009",
+        "asset_external_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "severity": "medium",
+        "title": "Centralized AAA authentication not configured"
+      },
+      {
+        "rule_id": "SER-NET-001",
+        "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+        "severity": "critical",
+        "title": "Cleartext Telnet management enabled"
+      },
+      {
+        "rule_id": "SER-NET-002",
+        "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+        "severity": "high",
+        "title": "Unencrypted HTTP / FTP / API management service enabled"
+      },
+      {
+        "rule_id": "SER-NET-003",
+        "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+        "severity": "high",
+        "title": "Legacy SNMPv1/v2c enabled without SNMPv3 authPriv"
+      },
+      {
+        "rule_id": "SER-NET-004",
+        "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+        "severity": "high",
+        "title": "Legacy SSHv1 or weak SSH cryptographic profile enabled"
+      },
+      {
+        "rule_id": "SER-NET-006",
+        "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+        "severity": "medium",
+        "title": "Management VTY / SSH access not restricted by ACL"
+      },
+      {
+        "rule_id": "SER-NET-007",
+        "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+        "severity": "low",
+        "title": "Remote Syslog server not configured"
+      },
+      {
+        "rule_id": "SER-NET-008",
+        "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+        "severity": "low",
+        "title": "NTP time synchronization not configured"
+      },
+      {
+        "rule_id": "SER-NET-009",
+        "asset_external_id": "HUAWEI-AGG-POP-BETA-NE40E",
+        "severity": "medium",
+        "title": "Centralized AAA authentication not configured"
+      },
+      {
+        "rule_id": "SER-L23-002",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "high",
+        "title": "OSPF routing domain configured without cryptographic authentication"
+      },
+      {
+        "rule_id": "SER-L23-003",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "medium",
+        "title": "BGP session configured without maximum-prefix safeguard"
+      },
+      {
+        "rule_id": "SER-NET-001",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "critical",
+        "title": "Cleartext Telnet management enabled"
+      },
+      {
+        "rule_id": "SER-NET-002",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "high",
+        "title": "Unencrypted HTTP / FTP / API management service enabled"
+      },
+      {
+        "rule_id": "SER-NET-003",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "critical",
+        "title": "Default or Read-Write SNMPv1/v2c community configured"
+      },
+      {
+        "rule_id": "SER-NET-004",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "high",
+        "title": "Legacy SSHv1 or weak SSH cryptographic profile enabled"
+      },
+      {
+        "rule_id": "SER-NET-006",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "medium",
+        "title": "Management VTY / SSH access not restricted by ACL"
+      },
+      {
+        "rule_id": "SER-NET-007",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "low",
+        "title": "Remote Syslog server not configured"
+      },
+      {
+        "rule_id": "SER-NET-008",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "low",
+        "title": "NTP time synchronization not configured"
+      },
+      {
+        "rule_id": "SER-NET-009",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "medium",
+        "title": "Centralized AAA authentication not configured"
+      },
+      {
+        "rule_id": "SER-NET-010",
+        "asset_external_id": "JUNIPER-PE-EPSILON-MX204",
+        "severity": "high",
+        "title": "BGP session configured without peer authentication"
+      },
+      {
+        "rule_id": "SER-NET-001",
+        "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "severity": "critical",
+        "title": "Cleartext Telnet management enabled"
+      },
+      {
+        "rule_id": "SER-NET-002",
+        "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "severity": "high",
+        "title": "Unencrypted HTTP / FTP / API management service enabled"
+      },
+      {
+        "rule_id": "SER-NET-003",
+        "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "severity": "critical",
+        "title": "Default or Read-Write SNMPv1/v2c community configured"
+      },
+      {
+        "rule_id": "SER-NET-004",
+        "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "severity": "high",
+        "title": "Legacy SSHv1 or weak SSH cryptographic profile enabled"
+      },
+      {
+        "rule_id": "SER-NET-006",
+        "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "severity": "medium",
+        "title": "Management VTY / SSH access not restricted by ACL"
+      },
+      {
+        "rule_id": "SER-NET-007",
+        "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "severity": "low",
+        "title": "Remote Syslog server not configured"
+      },
+      {
+        "rule_id": "SER-NET-008",
+        "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "severity": "low",
+        "title": "NTP time synchronization not configured"
+      },
+      {
+        "rule_id": "SER-NET-009",
+        "asset_external_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "severity": "medium",
+        "title": "Centralized AAA authentication not configured"
+      },
+      {
+        "rule_id": "SER-NET-001",
+        "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+        "severity": "critical",
+        "title": "Cleartext Telnet management enabled"
+      },
+      {
+        "rule_id": "SER-NET-003",
+        "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+        "severity": "critical",
+        "title": "Default or Read-Write SNMPv1/v2c community configured"
+      },
+      {
+        "rule_id": "SER-NET-004",
+        "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+        "severity": "high",
+        "title": "Legacy SSHv1 or weak SSH cryptographic profile enabled"
+      },
+      {
+        "rule_id": "SER-NET-006",
+        "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+        "severity": "medium",
+        "title": "Management VTY / SSH access not restricted by ACL"
+      },
+      {
+        "rule_id": "SER-NET-007",
+        "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+        "severity": "low",
+        "title": "Remote Syslog server not configured"
+      },
+      {
+        "rule_id": "SER-NET-008",
+        "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+        "severity": "low",
+        "title": "NTP time synchronization not configured"
+      },
+      {
+        "rule_id": "SER-NET-009",
+        "asset_external_id": "ZTE-CORE-PE-DELTA-ZTE",
+        "severity": "medium",
+        "title": "Centralized AAA authentication not configured"
+      }
+    ],
+    "introduced": [],
+    "persistent": []
+  },
+  "cbom": {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.7",
+    "serialNumber": "urn:uuid:01a29f9b-8bc1-79aa-9f32-693f9261aa2b",
+    "version": 1,
+    "metadata": {
+      "timestamp": "2026-12-22T21:15:00.929198Z",
+      "tools": {
+        "components": [
+          {
+            "type": "application",
+            "name": "seralis",
+            "version": "4.0.0"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "seralis:policy_reference",
+          "value": "NIST IR 8547"
+        },
+        {
+          "name": "seralis:policy_published_date",
+          "value": "2026-10-27"
+        },
+        {
+          "name": "seralis:pqc_profile",
+          "value": "standard"
+        },
+        {
+          "name": "seralis:pqc_readiness_score",
+          "value": "20.62"
+        },
+        {
+          "name": "seralis:pqc_critical_count",
+          "value": "2"
+        }
+      ]
+    },
+    "components": [
+      {
+        "type": "device",
+        "bom-ref": "device:CISCO-CORE-DC-ALPHA-RTRA",
+        "name": "Core-DC-Alpha-RtrA",
+        "version": "IOS/IOS-XE 17.12",
+        "properties": [
+          {
+            "name": "seralis:external_id",
+            "value": "CISCO-CORE-DC-ALPHA-RTRA"
+          },
+          {
+            "name": "seralis:vendor",
+            "value": "Cisco"
+          },
+          {
+            "name": "seralis:adapter",
+            "value": "cisco-ios"
+          }
+        ]
+      },
+      {
+        "type": "device",
+        "bom-ref": "device:HUAWEI-AGG-POP-BETA-NE40E",
+        "name": "Agg-POP-Beta-NE40E",
+        "version": "VRP (R) software, Version 8.21 (NE40E V800R021C10)",
+        "properties": [
+          {
+            "name": "seralis:external_id",
+            "value": "HUAWEI-AGG-POP-BETA-NE40E"
+          },
+          {
+            "name": "seralis:vendor",
+            "value": "Huawei"
+          },
+          {
+            "name": "seralis:adapter",
+            "value": "huawei-vrp"
+          }
+        ]
+      },
+      {
+        "type": "device",
+        "bom-ref": "device:JUNIPER-PE-EPSILON-MX204",
+        "name": "PE-Epsilon-MX204",
+        "version": "Junos 23.4R2-S2",
+        "properties": [
+          {
+            "name": "seralis:external_id",
+            "value": "JUNIPER-PE-EPSILON-MX204"
+          },
+          {
+            "name": "seralis:vendor",
+            "value": "Juniper"
+          },
+          {
+            "name": "seralis:adapter",
+            "value": "juniper-junos"
+          }
+        ]
+      },
+      {
+        "type": "device",
+        "bom-ref": "device:MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "name": "Edge-POP-Gamma-CCR",
+        "version": "RouterOS 7.16",
+        "properties": [
+          {
+            "name": "seralis:external_id",
+            "value": "MIKROTIK-EDGE-POP-GAMMA-CCR"
+          },
+          {
+            "name": "seralis:vendor",
+            "value": "MikroTik"
+          },
+          {
+            "name": "seralis:adapter",
+            "value": "mikrotik-routeros"
+          }
+        ]
+      },
+      {
+        "type": "device",
+        "bom-ref": "device:ZTE-CORE-PE-DELTA-ZTE",
+        "name": "Core-PE-Delta-ZTE",
+        "version": "ZXROS V6.0",
+        "properties": [
+          {
+            "name": "seralis:external_id",
+            "value": "ZTE-CORE-PE-DELTA-ZTE"
+          },
+          {
+            "name": "seralis:vendor",
+            "value": "ZTE"
+          },
+          {
+            "name": "seralis:adapter",
+            "value": "zte-zxros"
+          }
+        ]
+      },
+      {
+        "type": "cryptographic-asset",
+        "bom-ref": "crypto:1:CISCO-CORE-DC-ALPHA-RTRA",
+        "name": "RSA-1024",
+        "cryptoProperties": {
+          "assetType": "algorithm",
+          "algorithmProperties": {
+            "primitive": "pke",
+            "nistQuantumSecurityLevel": 0,
+            "parameterSetIdentifier": "1024"
+          }
+        },
+        "properties": [
+          {
+            "name": "seralis:protocol",
+            "value": "SSH"
+          },
+          {
+            "name": "seralis:pqc_status",
+            "value": "quantum_vulnerable"
+          },
+          {
+            "name": "seralis:severity",
+            "value": "critical"
+          },
+          {
+            "name": "seralis:evidence_level",
+            "value": "observed"
+          },
+          {
+            "name": "seralis:deprecated_after",
+            "value": "2030-12-31"
+          },
+          {
+            "name": "seralis:disallowed_after",
+            "value": "2035-12-31"
+          }
+        ]
+      },
+      {
+        "type": "cryptographic-asset",
+        "bom-ref": "crypto:2:CISCO-CORE-DC-ALPHA-RTRA",
+        "name": "DH (group not set in the export)",
+        "cryptoProperties": {
+          "assetType": "algorithm",
+          "algorithmProperties": {
+            "primitive": "key-agree",
+            "nistQuantumSecurityLevel": 0
+          }
+        },
+        "properties": [
+          {
+            "name": "seralis:protocol",
+            "value": "IPsec IKEv2"
+          },
+          {
+            "name": "seralis:pqc_status",
+            "value": "quantum_vulnerable"
+          },
+          {
+            "name": "seralis:severity",
+            "value": "high"
+          },
+          {
+            "name": "seralis:evidence_level",
+            "value": "unknown"
+          },
+          {
+            "name": "seralis:deprecated_after",
+            "value": "2030-12-31"
+          },
+          {
+            "name": "seralis:disallowed_after",
+            "value": "2035-12-31"
+          }
+        ]
+      },
+      {
+        "type": "cryptographic-asset",
+        "bom-ref": "crypto:3:HUAWEI-AGG-POP-BETA-NE40E",
+        "name": "RSA-2048",
+        "cryptoProperties": {
+          "assetType": "algorithm",
+          "algorithmProperties": {
+            "primitive": "pke",
+            "nistQuantumSecurityLevel": 0,
+            "parameterSetIdentifier": "2048"
+          }
+        },
+        "properties": [
+          {
+            "name": "seralis:protocol",
+            "value": "SSH/STelnet"
+          },
+          {
+            "name": "seralis:pqc_status",
+            "value": "quantum_vulnerable"
+          },
+          {
+            "name": "seralis:severity",
+            "value": "high"
+          },
+          {
+            "name": "seralis:evidence_level",
+            "value": "observed"
+          },
+          {
+            "name": "seralis:deprecated_after",
+            "value": "2030-12-31"
+          },
+          {
+            "name": "seralis:disallowed_after",
+            "value": "2035-12-31"
+          }
+        ]
+      },
+      {
+        "type": "cryptographic-asset",
+        "bom-ref": "crypto:4:HUAWEI-AGG-POP-BETA-NE40E",
+        "name": "SSH host key (not in export)",
+        "cryptoProperties": {
+          "assetType": "algorithm",
+          "algorithmProperties": {
+            "primitive": "unknown",
+            "nistQuantumSecurityLevel": 0
+          }
+        },
+        "properties": [
+          {
+            "name": "seralis:protocol",
+            "value": "NETCONF/SSH"
+          },
+          {
+            "name": "seralis:pqc_status",
+            "value": "unknown"
+          },
+          {
+            "name": "seralis:severity",
+            "value": "info"
+          },
+          {
+            "name": "seralis:evidence_level",
+            "value": "unknown"
+          }
+        ]
+      },
+      {
+        "type": "cryptographic-asset",
+        "bom-ref": "crypto:5:JUNIPER-PE-EPSILON-MX204",
+        "name": "RSA",
+        "cryptoProperties": {
+          "assetType": "algorithm",
+          "algorithmProperties": {
+            "primitive": "pke",
+            "nistQuantumSecurityLevel": 0
+          }
+        },
+        "properties": [
+          {
+            "name": "seralis:protocol",
+            "value": "SSH"
+          },
+          {
+            "name": "seralis:pqc_status",
+            "value": "quantum_vulnerable"
+          },
+          {
+            "name": "seralis:severity",
+            "value": "high"
+          },
+          {
+            "name": "seralis:evidence_level",
+            "value": "inferred"
+          },
+          {
+            "name": "seralis:deprecated_after",
+            "value": "2030-12-31"
+          },
+          {
+            "name": "seralis:disallowed_after",
+            "value": "2035-12-31"
+          }
+        ]
+      },
+      {
+        "type": "cryptographic-asset",
+        "bom-ref": "crypto:6:JUNIPER-PE-EPSILON-MX204",
+        "name": "DH-MODP-2048",
+        "cryptoProperties": {
+          "assetType": "algorithm",
+          "algorithmProperties": {
+            "primitive": "key-agree",
+            "nistQuantumSecurityLevel": 0,
+            "parameterSetIdentifier": "2048"
+          }
+        },
+        "properties": [
+          {
+            "name": "seralis:protocol",
+            "value": "IPsec IKEv2"
+          },
+          {
+            "name": "seralis:pqc_status",
+            "value": "quantum_vulnerable"
+          },
+          {
+            "name": "seralis:severity",
+            "value": "high"
+          },
+          {
+            "name": "seralis:evidence_level",
+            "value": "observed"
+          },
+          {
+            "name": "seralis:deprecated_after",
+            "value": "2030-12-31"
+          },
+          {
+            "name": "seralis:disallowed_after",
+            "value": "2035-12-31"
+          }
+        ]
+      },
+      {
+        "type": "cryptographic-asset",
+        "bom-ref": "crypto:7:MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "name": "RSA",
+        "cryptoProperties": {
+          "assetType": "algorithm",
+          "algorithmProperties": {
+            "primitive": "pke",
+            "nistQuantumSecurityLevel": 0
+          }
+        },
+        "properties": [
+          {
+            "name": "seralis:protocol",
+            "value": "SSH"
+          },
+          {
+            "name": "seralis:pqc_status",
+            "value": "quantum_vulnerable"
+          },
+          {
+            "name": "seralis:severity",
+            "value": "high"
+          },
+          {
+            "name": "seralis:evidence_level",
+            "value": "inferred"
+          },
+          {
+            "name": "seralis:deprecated_after",
+            "value": "2030-12-31"
+          },
+          {
+            "name": "seralis:disallowed_after",
+            "value": "2035-12-31"
+          }
+        ]
+      },
+      {
+        "type": "cryptographic-asset",
+        "bom-ref": "crypto:8:ZTE-CORE-PE-DELTA-ZTE",
+        "name": "RSA-1024",
+        "cryptoProperties": {
+          "assetType": "algorithm",
+          "algorithmProperties": {
+            "primitive": "pke",
+            "nistQuantumSecurityLevel": 0,
+            "parameterSetIdentifier": "1024"
+          }
+        },
+        "properties": [
+          {
+            "name": "seralis:protocol",
+            "value": "SSH"
+          },
+          {
+            "name": "seralis:pqc_status",
+            "value": "quantum_vulnerable"
+          },
+          {
+            "name": "seralis:severity",
+            "value": "critical"
+          },
+          {
+            "name": "seralis:evidence_level",
+            "value": "observed"
+          },
+          {
+            "name": "seralis:deprecated_after",
+            "value": "2030-12-31"
+          },
+          {
+            "name": "seralis:disallowed_after",
+            "value": "2035-12-31"
+          }
+        ]
+      }
+    ],
+    "dependencies": [
+      {
+        "ref": "device:CISCO-CORE-DC-ALPHA-RTRA",
+        "dependsOn": [
+          "crypto:1:CISCO-CORE-DC-ALPHA-RTRA",
+          "crypto:2:CISCO-CORE-DC-ALPHA-RTRA"
+        ]
+      },
+      {
+        "ref": "device:HUAWEI-AGG-POP-BETA-NE40E",
+        "dependsOn": [
+          "crypto:3:HUAWEI-AGG-POP-BETA-NE40E",
+          "crypto:4:HUAWEI-AGG-POP-BETA-NE40E"
+        ]
+      },
+      {
+        "ref": "device:JUNIPER-PE-EPSILON-MX204",
+        "dependsOn": [
+          "crypto:5:JUNIPER-PE-EPSILON-MX204",
+          "crypto:6:JUNIPER-PE-EPSILON-MX204"
+        ]
+      },
+      {
+        "ref": "device:MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "dependsOn": [
+          "crypto:7:MIKROTIK-EDGE-POP-GAMMA-CCR"
+        ]
+      },
+      {
+        "ref": "device:ZTE-CORE-PE-DELTA-ZTE",
+        "dependsOn": [
+          "crypto:8:ZTE-CORE-PE-DELTA-ZTE"
+        ]
+      }
+    ]
+  },
+  "sarif": {
+    "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+    "version": "2.1.0",
+    "runs": [
+      {
+        "tool": {
+          "driver": {
+            "name": "Seralis",
+            "version": "4.0.0",
+            "informationUri": "https://github.com/Jolio79/seralis",
+            "rules": [
+              {
+                "id": "SER-L23-002",
+                "shortDescription": {
+                  "text": "OSPF routing domain configured without cryptographic authentication"
+                },
+                "fullDescription": {
+                  "text": "Unauthenticated OSPF adjacencies allow rogue route injection on broadcast and backhaul segments."
+                },
+                "help": {
+                  "text": "Enable OSPF HMAC-SHA / MD5 authentication on all active interfaces."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "routing_security"
+                  ],
+                  "seralisSeverity": "high"
+                }
+              },
+              {
+                "id": "SER-L23-003",
+                "shortDescription": {
+                  "text": "BGP session configured without maximum-prefix safeguard"
+                },
+                "fullDescription": {
+                  "text": "Without a prefix limit, a misconfigured peer route leak can exhaust router RIB/FIB memory and collapse core routing."
+                },
+                "help": {
+                  "text": "Configure per-peer maximum-prefix / prefix-limit with warning threshold."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "routing_security"
+                  ],
+                  "seralisSeverity": "medium"
+                }
+              },
+              {
+                "id": "SER-NET-001",
+                "shortDescription": {
+                  "text": "Cleartext Telnet management enabled"
+                },
+                "fullDescription": {
+                  "text": "Telnet transmits administrative credentials and sessions in cleartext."
+                },
+                "help": {
+                  "text": "Enforce SSH-only transport on all VTY lines."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "cleartext_management"
+                  ],
+                  "seralisSeverity": "critical"
+                }
+              },
+              {
+                "id": "SER-NET-002",
+                "shortDescription": {
+                  "text": "Unencrypted HTTP / FTP / API management service enabled"
+                },
+                "fullDescription": {
+                  "text": "Plaintext management services expose credentials and configuration traffic."
+                },
+                "help": {
+                  "text": "Disable plaintext HTTP server and restrict HTTPS to management VRF."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "cleartext_management"
+                  ],
+                  "seralisSeverity": "high"
+                }
+              },
+              {
+                "id": "SER-NET-003",
+                "shortDescription": {
+                  "text": "Default or Read-Write SNMPv1/v2c community configured"
+                },
+                "fullDescription": {
+                  "text": "Default ('public'/'private') or RW SNMPv1/v2c communities allow trivial reconnaissance or unauthorized reconfiguration."
+                },
+                "help": {
+                  "text": "Immediately remove public/private and RW communities and enable SNMPv3 authPriv."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "legacy_snmp"
+                  ],
+                  "seralisSeverity": "critical"
+                }
+              },
+              {
+                "id": "SER-NET-004",
+                "shortDescription": {
+                  "text": "Legacy SSHv1 or weak SSH cryptographic profile enabled"
+                },
+                "fullDescription": {
+                  "text": "SSHv1 or non-hardened SSH parameters expose administrative sessions to downgrade and crypto attacks."
+                },
+                "help": {
+                  "text": "Enforce SSH version 2 exclusively."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "weak_ssh"
+                  ],
+                  "seralisSeverity": "high"
+                }
+              },
+              {
+                "id": "SER-NET-005",
+                "shortDescription": {
+                  "text": "Password encryption service not enabled"
+                },
+                "fullDescription": {
+                  "text": "Local secrets may appear in cleartext in configuration backups."
+                },
+                "help": {
+                  "text": "Enable service password-encryption and migrate local accounts to type 8/9 secrets."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "credential_hygiene"
+                  ],
+                  "seralisSeverity": "medium"
+                }
+              },
+              {
+                "id": "SER-NET-006",
+                "shortDescription": {
+                  "text": "Management VTY / SSH access not restricted by ACL"
+                },
+                "fullDescription": {
+                  "text": "Unrestricted administrative access increases exposure to brute-force and lateral movement."
+                },
+                "help": {
+                  "text": "Apply an inbound management ACL to VTY lines."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "access_control"
+                  ],
+                  "seralisSeverity": "medium"
+                }
+              },
+              {
+                "id": "SER-NET-007",
+                "shortDescription": {
+                  "text": "Remote Syslog server not configured"
+                },
+                "fullDescription": {
+                  "text": "Local-only logs are lost on reboot or compromised during an incident."
+                },
+                "help": {
+                  "text": "Forward device logs to a central syslog collector."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "observability"
+                  ],
+                  "seralisSeverity": "low"
+                }
+              },
+              {
+                "id": "SER-NET-008",
+                "shortDescription": {
+                  "text": "NTP time synchronization not configured"
+                },
+                "fullDescription": {
+                  "text": "Unsynchronized clocks invalidate forensic timelines and certificate validation."
+                },
+                "help": {
+                  "text": "Configure authenticated NTP time synchronization."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "observability"
+                  ],
+                  "seralisSeverity": "low"
+                }
+              },
+              {
+                "id": "SER-NET-009",
+                "shortDescription": {
+                  "text": "Centralized AAA authentication not configured"
+                },
+                "fullDescription": {
+                  "text": "Relying exclusively on local accounts prevents centralized revocation and auditing."
+                },
+                "help": {
+                  "text": "Enable AAA new-model with TACACS+/RADIUS and local fallback."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "aaa_hardening"
+                  ],
+                  "seralisSeverity": "medium"
+                }
+              },
+              {
+                "id": "SER-NET-010",
+                "shortDescription": {
+                  "text": "BGP session configured without peer authentication"
+                },
+                "fullDescription": {
+                  "text": "Unauthenticated BGP peering is vulnerable to TCP reset and route injection attacks."
+                },
+                "help": {
+                  "text": "Configure authentication-key on Junos BGP groups."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "network",
+                    "routing_security"
+                  ],
+                  "seralisSeverity": "high"
+                }
+              },
+              {
+                "id": "SER-PQC-QUANTUM_VULNERABLE",
+                "shortDescription": {
+                  "text": "Post-Quantum Cryptography finding (quantum_vulnerable)"
+                },
+                "fullDescription": {
+                  "text": "Cryptographic asset requiring PQC transition per NIST IR 8547."
+                },
+                "help": {
+                  "text": "1024-bit key is already below the classical minimum (2048 bits): replace it now. RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "pqc",
+                    "cryptography",
+                    "nist-ir-8547"
+                  ]
+                }
+              },
+              {
+                "id": "SER-PQC-UNKNOWN",
+                "shortDescription": {
+                  "text": "Post-Quantum Cryptography finding (unknown)"
+                },
+                "fullDescription": {
+                  "text": "Cryptographic asset requiring PQC transition per NIST IR 8547."
+                },
+                "help": {
+                  "text": "Read the host key algorithm on the device ('display ssh server status') and classify it."
+                },
+                "properties": {
+                  "tags": [
+                    "security",
+                    "pqc",
+                    "cryptography",
+                    "nist-ir-8547"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "results": [
+          {
+            "ruleId": "SER-NET-005",
+            "level": "warning",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] Password encryption service not enabled \u2014 Enable service password-encryption and migrate local accounts to type 8/9 secrets."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "severity": "medium",
+              "category": "credential_hygiene",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "service password-encryption"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-009",
+            "level": "warning",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] Centralized AAA authentication not configured \u2014 Enable AAA new-model with TACACS+/RADIUS and local fallback."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "severity": "medium",
+              "category": "aaa_hardening",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "aaa new-model",
+                "aaa authentication login default group tacacs+ local"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-001",
+            "level": "error",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] Cleartext Telnet management enabled \u2014 Enforce SSH-only transport on all VTY lines."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "severity": "critical",
+              "category": "cleartext_management",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "line vty 0 15",
+                "transport input ssh"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-002",
+            "level": "error",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] Unencrypted HTTP / FTP / API management service enabled \u2014 Disable plaintext HTTP server and restrict HTTPS to management VRF."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "severity": "high",
+              "category": "cleartext_management",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "no ip http server",
+                "ip http secure-server"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-004",
+            "level": "error",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] Legacy SSHv1 or weak SSH cryptographic profile enabled \u2014 Enforce SSH version 2 exclusively."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "severity": "high",
+              "category": "weak_ssh",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "ip ssh version 2"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-006",
+            "level": "warning",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] Management VTY / SSH access not restricted by ACL \u2014 Apply an inbound management ACL to VTY lines."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "severity": "medium",
+              "category": "access_control",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "ip access-list standard MGMT-IN",
+                "permit 192.0.2.0 0.0.0.255",
+                "line vty 0 15",
+                "access-class MGMT-IN in"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-003",
+            "level": "error",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] Default or Read-Write SNMPv1/v2c community configured \u2014 Immediately remove public/private and RW communities and enable SNMPv3 authPriv."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "severity": "critical",
+              "category": "legacy_snmp",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "no snmp-server community public",
+                "no snmp-server community private",
+                "snmp-server group SERALIS-V3 v3 priv"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-007",
+            "level": "note",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] Remote Syslog server not configured \u2014 Forward device logs to a central syslog collector."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "severity": "low",
+              "category": "observability",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "logging host 192.0.2.50",
+                "logging trap informational"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-008",
+            "level": "note",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] NTP time synchronization not configured \u2014 Configure authenticated NTP time synchronization."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "severity": "low",
+              "category": "observability",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "ntp server 192.0.2.123"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-PQC-QUANTUM_VULNERABLE",
+            "level": "error",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] SSH uses RSA-1024 (quantum_vulnerable, evidence=observed). 1024-bit key is already below the classical minimum (2048 bits): replace it now. RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "protocol": "SSH",
+              "algorithm": "RSA-1024",
+              "pqcStatus": "quantum_vulnerable",
+              "evidenceLevel": "observed"
+            }
+          },
+          {
+            "ruleId": "SER-PQC-QUANTUM_VULNERABLE",
+            "level": "error",
+            "message": {
+              "text": "[CISCO-CORE-DC-ALPHA-RTRA] IPsec IKEv2 uses DH (group not set in the export) (quantum_vulnerable, evidence=unknown). DH is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203), hybrid first (X25519MLKEM768 for TLS/OpenSSH 10.6, RFC 9370 for IKEv2). For legacy routers/VSAT modems lacking ML-KEM firmware before 2030, activate IKEv2 Post-Quantum Pre-Shared Keys (RFC 8784 PPK) immediately to block Harvest-Now-Decrypt-Later. Value not read in the artifact: confirm it on the device."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "cisco_core_rtr.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "CISCO-CORE-DC-ALPHA-RTRA",
+              "protocol": "IPsec IKEv2",
+              "algorithm": "DH (group not set in the export)",
+              "pqcStatus": "quantum_vulnerable",
+              "evidenceLevel": "unknown"
+            }
+          },
+          {
+            "ruleId": "SER-NET-009",
+            "level": "warning",
+            "message": {
+              "text": "[HUAWEI-AGG-POP-BETA-NE40E] Centralized AAA authentication not configured \u2014 Configure AAA authentication scheme with HWTACACS/RADIUS and local fallback."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "huawei_agg_ne40e.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "HUAWEI-AGG-POP-BETA-NE40E",
+              "severity": "medium",
+              "category": "aaa_hardening",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "aaa",
+                "authentication-scheme default",
+                "authentication-mode hwtacacs local"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-001",
+            "level": "error",
+            "message": {
+              "text": "[HUAWEI-AGG-POP-BETA-NE40E] Cleartext Telnet management enabled \u2014 Disable Telnet server and enforce SSH inbound on VTY lines."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "huawei_agg_ne40e.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "HUAWEI-AGG-POP-BETA-NE40E",
+              "severity": "critical",
+              "category": "cleartext_management",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "undo telnet server enable",
+                "user-interface vty 0 4",
+                "protocol inbound ssh"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-002",
+            "level": "error",
+            "message": {
+              "text": "[HUAWEI-AGG-POP-BETA-NE40E] Unencrypted HTTP / FTP / API management service enabled \u2014 Disable unencrypted HTTP web management service."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "huawei_agg_ne40e.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "HUAWEI-AGG-POP-BETA-NE40E",
+              "severity": "high",
+              "category": "cleartext_management",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "undo http server enable"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-004",
+            "level": "error",
+            "message": {
+              "text": "[HUAWEI-AGG-POP-BETA-NE40E] Legacy SSHv1 or weak SSH cryptographic profile enabled \u2014 Disable SSHv1.x backward compatibility."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "huawei_agg_ne40e.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "HUAWEI-AGG-POP-BETA-NE40E",
+              "severity": "high",
+              "category": "weak_ssh",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "undo ssh server compatible-ssh1x enable"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-006",
+            "level": "warning",
+            "message": {
+              "text": "[HUAWEI-AGG-POP-BETA-NE40E] Management VTY / SSH access not restricted by ACL \u2014 Bind an inbound ACL to user-interface vty 0 4."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "huawei_agg_ne40e.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "HUAWEI-AGG-POP-BETA-NE40E",
+              "severity": "medium",
+              "category": "access_control",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "acl 2000",
+                "rule 5 permit source 192.0.2.0 0.0.0.255",
+                "user-interface vty 0 4",
+                "acl 2000 inbound"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-003",
+            "level": "error",
+            "message": {
+              "text": "[HUAWEI-AGG-POP-BETA-NE40E] Legacy SNMPv1/v2c enabled without SNMPv3 authPriv \u2014 Restrict SNMP agent to SNMPv3 authPriv exclusively."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "huawei_agg_ne40e.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "HUAWEI-AGG-POP-BETA-NE40E",
+              "severity": "high",
+              "category": "legacy_snmp",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "snmp-agent sys-info version v3",
+                "undo snmp-agent sys-info version v1 v2c"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-007",
+            "level": "note",
+            "message": {
+              "text": "[HUAWEI-AGG-POP-BETA-NE40E] Remote Syslog server not configured \u2014 Enable info-center and configure a central loghost."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "huawei_agg_ne40e.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "HUAWEI-AGG-POP-BETA-NE40E",
+              "severity": "low",
+              "category": "observability",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "info-center enable",
+                "info-center loghost 192.0.2.50"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-008",
+            "level": "note",
+            "message": {
+              "text": "[HUAWEI-AGG-POP-BETA-NE40E] NTP time synchronization not configured \u2014 Configure NTP unicast-server synchronization."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "huawei_agg_ne40e.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "HUAWEI-AGG-POP-BETA-NE40E",
+              "severity": "low",
+              "category": "observability",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "ntp-service unicast-server 192.0.2.123"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-PQC-QUANTUM_VULNERABLE",
+            "level": "error",
+            "message": {
+              "text": "[HUAWEI-AGG-POP-BETA-NE40E] SSH/STelnet uses RSA-2048 (quantum_vulnerable, evidence=observed). RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "huawei_agg_ne40e.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "HUAWEI-AGG-POP-BETA-NE40E",
+              "protocol": "SSH/STelnet",
+              "algorithm": "RSA-2048",
+              "pqcStatus": "quantum_vulnerable",
+              "evidenceLevel": "observed"
+            }
+          },
+          {
+            "ruleId": "SER-PQC-UNKNOWN",
+            "level": "note",
+            "message": {
+              "text": "[HUAWEI-AGG-POP-BETA-NE40E] NETCONF/SSH uses SSH host key (not in export) (unknown, evidence=unknown). Read the host key algorithm on the device ('display ssh server status') and classify it."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "huawei_agg_ne40e.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "HUAWEI-AGG-POP-BETA-NE40E",
+              "protocol": "NETCONF/SSH",
+              "algorithm": "SSH host key (not in export)",
+              "pqcStatus": "unknown",
+              "evidenceLevel": "unknown"
+            }
+          },
+          {
+            "ruleId": "SER-NET-009",
+            "level": "warning",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] Centralized AAA authentication not configured \u2014 Configure centralized TACACS+/RADIUS authentication with local fallback."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "medium",
+              "category": "aaa_hardening",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "set system authentication-order [ tacplus password ]",
+                "set system tacplus-server 192.0.2.60 secret <STRONG_KEY>"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-010",
+            "level": "error",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] BGP session configured without peer authentication \u2014 Configure authentication-key on Junos BGP groups."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "high",
+              "category": "routing_security",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "set protocols bgp group <GROUP> authentication-key <STRONG_KEY>"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-001",
+            "level": "error",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] Cleartext Telnet management enabled \u2014 Delete Telnet service and enforce SSHv2 management on Junos."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "critical",
+              "category": "cleartext_management",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "delete system services telnet",
+                "set system services ssh protocol-version v2"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-002",
+            "level": "error",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] Unencrypted HTTP / FTP / API management service enabled \u2014 Disable unencrypted HTTP web-management and FTP services on Junos."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "high",
+              "category": "cleartext_management",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "delete system services web-management http",
+                "delete system services ftp"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-004",
+            "level": "error",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] Legacy SSHv1 or weak SSH cryptographic profile enabled \u2014 Enforce SSH protocol-version v2 exclusively on Junos."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "high",
+              "category": "weak_ssh",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "set system services ssh protocol-version v2"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-006",
+            "level": "warning",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] Management VTY / SSH access not restricted by ACL \u2014 Apply a loopback firewall input filter restricting management access."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "medium",
+              "category": "access_control",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "set firewall family inet filter MGMT-IN term ALLOW from source-address 192.0.2.0/24",
+                "set interfaces lo0 unit 0 family inet filter input MGMT-IN"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-003",
+            "level": "error",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] Default or Read-Write SNMPv1/v2c community configured \u2014 Immediately delete default/RW SNMP communities and enforce SNMPv3."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "critical",
+              "category": "legacy_snmp",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "delete snmp community public",
+                "set snmp v3 usm local-engine user seralis-v3 privacy-aes128 privacy-password <STRONG_KEY>"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-007",
+            "level": "note",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] Remote Syslog server not configured \u2014 Configure a remote syslog host on Junos."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "low",
+              "category": "observability",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "set system syslog host 192.0.2.50 any info"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-008",
+            "level": "note",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] NTP time synchronization not configured \u2014 Configure authenticated NTP server synchronization on Junos."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "low",
+              "category": "observability",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "set system ntp server 192.0.2.123"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-L23-002",
+            "level": "error",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] OSPF routing domain configured without cryptographic authentication \u2014 Enable OSPF HMAC-SHA / MD5 authentication on all active interfaces."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "high",
+              "category": "routing_security",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "Enable OSPF area/interface cryptographic authentication (SHA/MD5)."
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-L23-003",
+            "level": "warning",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] BGP session configured without maximum-prefix safeguard \u2014 Configure per-peer maximum-prefix / prefix-limit with warning threshold."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "severity": "medium",
+              "category": "routing_security",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "Configure neighbor maximum-prefix / prefix-limit (e.g. 5000 80%)."
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-PQC-QUANTUM_VULNERABLE",
+            "level": "error",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] SSH uses RSA (quantum_vulnerable, evidence=inferred). RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures. Value not read in the artifact: confirm it on the device."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "protocol": "SSH",
+              "algorithm": "RSA",
+              "pqcStatus": "quantum_vulnerable",
+              "evidenceLevel": "inferred"
+            }
+          },
+          {
+            "ruleId": "SER-PQC-QUANTUM_VULNERABLE",
+            "level": "error",
+            "message": {
+              "text": "[JUNIPER-PE-EPSILON-MX204] IPsec IKEv2 uses DH-MODP-2048 (quantum_vulnerable, evidence=observed). DH is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203), hybrid first (X25519MLKEM768 for TLS/OpenSSH 10.6, RFC 9370 for IKEv2). For legacy routers/VSAT modems lacking ML-KEM firmware before 2030, activate IKEv2 Post-Quantum Pre-Shared Keys (RFC 8784 PPK) immediately to block Harvest-Now-Decrypt-Later."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "juniper_pe_rtr.conf"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "JUNIPER-PE-EPSILON-MX204",
+              "protocol": "IPsec IKEv2",
+              "algorithm": "DH-MODP-2048",
+              "pqcStatus": "quantum_vulnerable",
+              "evidenceLevel": "observed"
+            }
+          },
+          {
+            "ruleId": "SER-NET-009",
+            "level": "warning",
+            "message": {
+              "text": "[MIKROTIK-EDGE-POP-GAMMA-CCR] Centralized AAA authentication not configured \u2014 Enable centralized RADIUS user authentication with local fallback."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "mikrotik_edge_ccr.rsc"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+              "severity": "medium",
+              "category": "aaa_hardening",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "/user aaa set use-radius=yes"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-001",
+            "level": "error",
+            "message": {
+              "text": "[MIKROTIK-EDGE-POP-GAMMA-CCR] Cleartext Telnet management enabled \u2014 Disable RouterOS Telnet service in /ip service."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "mikrotik_edge_ccr.rsc"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+              "severity": "critical",
+              "category": "cleartext_management",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "/ip service set telnet disabled=yes"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-002",
+            "level": "error",
+            "message": {
+              "text": "[MIKROTIK-EDGE-POP-GAMMA-CCR] Unencrypted HTTP / FTP / API management service enabled \u2014 Disable plaintext ftp, www and api services and restrict SSH/Winbox via ACL."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "mikrotik_edge_ccr.rsc"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+              "severity": "high",
+              "category": "cleartext_management",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "/ip service set ftp disabled=yes",
+                "/ip service set www disabled=yes",
+                "/ip service set api disabled=yes"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-004",
+            "level": "error",
+            "message": {
+              "text": "[MIKROTIK-EDGE-POP-GAMMA-CCR] Legacy SSHv1 or weak SSH cryptographic profile enabled \u2014 Enforce strong-crypto=yes on RouterOS SSH daemon."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "mikrotik_edge_ccr.rsc"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+              "severity": "high",
+              "category": "weak_ssh",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "/ip ssh set strong-crypto=yes"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-006",
+            "level": "warning",
+            "message": {
+              "text": "[MIKROTIK-EDGE-POP-GAMMA-CCR] Management VTY / SSH access not restricted by ACL \u2014 Restrict /ip service ssh with an explicit management address= subnet."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "mikrotik_edge_ccr.rsc"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+              "severity": "medium",
+              "category": "access_control",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "/ip service set ssh address=192.0.2.0/24"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-003",
+            "level": "error",
+            "message": {
+              "text": "[MIKROTIK-EDGE-POP-GAMMA-CCR] Default or Read-Write SNMPv1/v2c community configured \u2014 Rename default public community and enforce security=private (SNMPv3)."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "mikrotik_edge_ccr.rsc"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+              "severity": "critical",
+              "category": "legacy_snmp",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "/snmp community set [ find name=public ] name=seralis-v3 security=private"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-007",
+            "level": "note",
+            "message": {
+              "text": "[MIKROTIK-EDGE-POP-GAMMA-CCR] Remote Syslog server not configured \u2014 Configure remote syslog logging action."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "mikrotik_edge_ccr.rsc"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+              "severity": "low",
+              "category": "observability",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "/system logging action set remote remote=192.0.2.50",
+                "/system logging add topics=info action=remote"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-008",
+            "level": "note",
+            "message": {
+              "text": "[MIKROTIK-EDGE-POP-GAMMA-CCR] NTP time synchronization not configured \u2014 Enable RouterOS NTP client pointing to trusted NTP servers."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "mikrotik_edge_ccr.rsc"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+              "severity": "low",
+              "category": "observability",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "/system ntp client set enabled=yes",
+                "/system ntp client servers add address=192.0.2.123"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-PQC-QUANTUM_VULNERABLE",
+            "level": "error",
+            "message": {
+              "text": "[MIKROTIK-EDGE-POP-GAMMA-CCR] SSH uses RSA (quantum_vulnerable, evidence=inferred). RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures. Value not read in the artifact: confirm it on the device."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "mikrotik_edge_ccr.rsc"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+              "protocol": "SSH",
+              "algorithm": "RSA",
+              "pqcStatus": "quantum_vulnerable",
+              "evidenceLevel": "inferred"
+            }
+          },
+          {
+            "ruleId": "SER-NET-009",
+            "level": "warning",
+            "message": {
+              "text": "[ZTE-CORE-PE-DELTA-ZTE] Centralized AAA authentication not configured \u2014 Configure centralized AAA authentication template with local fallback."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "zte_pe_m6000s.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "ZTE-CORE-PE-DELTA-ZTE",
+              "severity": "medium",
+              "category": "aaa_hardening",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "aaa-authentication-template 1",
+                "aaa-authentication-type tacacs local"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-001",
+            "level": "error",
+            "message": {
+              "text": "[ZTE-CORE-PE-DELTA-ZTE] Cleartext Telnet management enabled \u2014 Disable Telnet server and enforce SSHv2 management only."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "zte_pe_m6000s.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "ZTE-CORE-PE-DELTA-ZTE",
+              "severity": "critical",
+              "category": "cleartext_management",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "no telnet-server enable",
+                "ssh server version 2"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-004",
+            "level": "error",
+            "message": {
+              "text": "[ZTE-CORE-PE-DELTA-ZTE] Legacy SSHv1 or weak SSH cryptographic profile enabled \u2014 Enforce SSH server version 2 exclusively."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "zte_pe_m6000s.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "ZTE-CORE-PE-DELTA-ZTE",
+              "severity": "high",
+              "category": "weak_ssh",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "ssh server version 2"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-006",
+            "level": "warning",
+            "message": {
+              "text": "[ZTE-CORE-PE-DELTA-ZTE] Management VTY / SSH access not restricted by ACL \u2014 Restrict SSH/VTY management access with a management ACL."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "zte_pe_m6000s.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "ZTE-CORE-PE-DELTA-ZTE",
+              "severity": "medium",
+              "category": "access_control",
+              "remediationRisk": "LOCKOUT_RISK",
+              "remediationCommands": [
+                "ipv4-access-list MGMT-IN",
+                "rule 10 permit 192.0.2.0 0.0.0.255",
+                "ssh server ipv4-access-class MGMT-IN"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-003",
+            "level": "error",
+            "message": {
+              "text": "[ZTE-CORE-PE-DELTA-ZTE] Default or Read-Write SNMPv1/v2c community configured \u2014 Immediately remove default/RW SNMP communities and enable SNMPv3 authPriv."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "zte_pe_m6000s.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "ZTE-CORE-PE-DELTA-ZTE",
+              "severity": "critical",
+              "category": "legacy_snmp",
+              "remediationRisk": "MAINTENANCE_WINDOW",
+              "remediationCommands": [
+                "no snmp-server community public",
+                "snmp-server group SERALIS-V3 v3 priv"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-007",
+            "level": "note",
+            "message": {
+              "text": "[ZTE-CORE-PE-DELTA-ZTE] Remote Syslog server not configured \u2014 Configure a remote syslog collector host."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "zte_pe_m6000s.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "ZTE-CORE-PE-DELTA-ZTE",
+              "severity": "low",
+              "category": "observability",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "logging syslog-server 192.0.2.50"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-NET-008",
+            "level": "note",
+            "message": {
+              "text": "[ZTE-CORE-PE-DELTA-ZTE] NTP time synchronization not configured \u2014 Configure NTP server synchronization."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "zte_pe_m6000s.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "ZTE-CORE-PE-DELTA-ZTE",
+              "severity": "low",
+              "category": "observability",
+              "remediationRisk": "SAFE_LIVE",
+              "remediationCommands": [
+                "ntp server 192.0.2.123"
+              ]
+            }
+          },
+          {
+            "ruleId": "SER-PQC-QUANTUM_VULNERABLE",
+            "level": "error",
+            "message": {
+              "text": "[ZTE-CORE-PE-DELTA-ZTE] SSH uses RSA-1024 (quantum_vulnerable, evidence=observed). 1024-bit key is already below the classical minimum (2048 bits): replace it now. RSA is quantum-vulnerable at every key size: deprecated after 2030-12-31, disallowed after 2035-12-31 (NIST IR 8547). Plan the move to ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures."
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "zte_pe_m6000s.cfg"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "assetExternalId": "ZTE-CORE-PE-DELTA-ZTE",
+              "protocol": "SSH",
+              "algorithm": "RSA-1024",
+              "pqcStatus": "quantum_vulnerable",
+              "evidenceLevel": "observed"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "topology": {
+    "disclaimer": "Logical topology inferred from static configurations (no live LLDP/CDP collection).",
+    "nodes": [
+      {
+        "id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "label": "Core-DC-Alpha-RtrA",
+        "vendor": "Cisco",
+        "os_version": "IOS/IOS-XE 17.12",
+        "mgmt_ip": "10.20.0.10",
+        "risk_level": "critical",
+        "findings_count": 9,
+        "critical_findings": 2,
+        "pqc_vulnerable_count": 2,
+        "exposed_services": [
+          "Telnet",
+          "HTTP/Plaintext",
+          "SNMPv1/v2c",
+          "SSH",
+          "IPsec IKEv2"
+        ]
+      },
+      {
+        "id": "HUAWEI-AGG-POP-BETA-NE40E",
+        "label": "Agg-POP-Beta-NE40E",
+        "vendor": "Huawei",
+        "os_version": "VRP (R) software, Version 8.21 (NE40E V800R021C10)",
+        "mgmt_ip": "10.20.0.20",
+        "risk_level": "critical",
+        "findings_count": 8,
+        "critical_findings": 1,
+        "pqc_vulnerable_count": 1,
+        "exposed_services": [
+          "Telnet",
+          "HTTP/Plaintext",
+          "SNMPv1/v2c",
+          "SSH/STelnet",
+          "NETCONF/SSH"
+        ]
+      },
+      {
+        "id": "JUNIPER-PE-EPSILON-MX204",
+        "label": "PE-Epsilon-MX204",
+        "vendor": "Juniper",
+        "os_version": "Junos 23.4R2-S2",
+        "mgmt_ip": "10.20.0.50",
+        "risk_level": "critical",
+        "findings_count": 11,
+        "critical_findings": 2,
+        "pqc_vulnerable_count": 2,
+        "exposed_services": [
+          "Telnet",
+          "HTTP/Plaintext",
+          "SNMPv1/v2c",
+          "SSH",
+          "IPsec IKEv2"
+        ]
+      },
+      {
+        "id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "label": "Edge-POP-Gamma-CCR",
+        "vendor": "MikroTik",
+        "os_version": "RouterOS 7.16",
+        "mgmt_ip": "10.20.0.30",
+        "risk_level": "critical",
+        "findings_count": 8,
+        "critical_findings": 2,
+        "pqc_vulnerable_count": 1,
+        "exposed_services": [
+          "Telnet",
+          "HTTP/Plaintext",
+          "SNMPv1/v2c",
+          "SSH"
+        ]
+      },
+      {
+        "id": "ZTE-CORE-PE-DELTA-ZTE",
+        "label": "Core-PE-Delta-ZTE",
+        "vendor": "ZTE",
+        "os_version": "ZXROS V6.0",
+        "mgmt_ip": "10.20.0.40",
+        "risk_level": "critical",
+        "findings_count": 7,
+        "critical_findings": 2,
+        "pqc_vulnerable_count": 1,
+        "exposed_services": [
+          "Telnet",
+          "SNMPv1/v2c",
+          "SSH"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-1",
+        "source": "CISCO-CORE-DC-ALPHA-RTRA",
+        "target": "HUAWEI-AGG-POP-BETA-NE40E",
+        "label": "Mgmt 10.20.0.0/24",
+        "link_kind": "shared_mgmt_subnet",
+        "quantum_vulnerable": true
+      },
+      {
+        "id": "edge-2",
+        "source": "CISCO-CORE-DC-ALPHA-RTRA",
+        "target": "JUNIPER-PE-EPSILON-MX204",
+        "label": "Mgmt 10.20.0.0/24",
+        "link_kind": "shared_mgmt_subnet",
+        "quantum_vulnerable": true
+      },
+      {
+        "id": "edge-3",
+        "source": "CISCO-CORE-DC-ALPHA-RTRA",
+        "target": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "label": "Mgmt 10.20.0.0/24",
+        "link_kind": "shared_mgmt_subnet",
+        "quantum_vulnerable": true
+      },
+      {
+        "id": "edge-4",
+        "source": "CISCO-CORE-DC-ALPHA-RTRA",
+        "target": "ZTE-CORE-PE-DELTA-ZTE",
+        "label": "Mgmt 10.20.0.0/24",
+        "link_kind": "shared_mgmt_subnet",
+        "quantum_vulnerable": true
+      }
+    ]
+  },
+  "netgraph": {
+    "engine": "seralis-netgraph/1.0 (pure-python)",
+    "disclaimer": "Theoretical model built from static configurations (no live routing table and no NetFlow).",
+    "nodes_count": 5,
+    "edges_count": 4,
+    "spof_count": 1,
+    "resilience_score": "48.47",
+    "node_metrics": [
+      {
+        "node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "label": "Core-DC-Alpha-RtrA",
+        "vendor": "Cisco",
+        "degree": 4,
+        "is_articulation_point": true,
+        "betweenness": "1.0000",
+        "exposure_score": "100.00",
+        "what_if_isolated_count": 3,
+        "status": "CRITICAL_SPOF"
+      },
+      {
+        "node_id": "JUNIPER-PE-EPSILON-MX204",
+        "label": "PE-Epsilon-MX204",
+        "vendor": "Juniper",
+        "degree": 1,
+        "is_articulation_point": false,
+        "betweenness": "0.0000",
+        "exposure_score": "100.00",
+        "what_if_isolated_count": 0,
+        "status": "PERIPHERAL"
+      },
+      {
+        "node_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "label": "Edge-POP-Gamma-CCR",
+        "vendor": "MikroTik",
+        "degree": 1,
+        "is_articulation_point": false,
+        "betweenness": "0.0000",
+        "exposure_score": "97.00",
+        "what_if_isolated_count": 0,
+        "status": "PERIPHERAL"
+      },
+      {
+        "node_id": "ZTE-CORE-PE-DELTA-ZTE",
+        "label": "Core-PE-Delta-ZTE",
+        "vendor": "ZTE",
+        "degree": 1,
+        "is_articulation_point": false,
+        "betweenness": "0.0000",
+        "exposure_score": "97.00",
+        "what_if_isolated_count": 0,
+        "status": "PERIPHERAL"
+      },
+      {
+        "node_id": "HUAWEI-AGG-POP-BETA-NE40E",
+        "label": "Agg-POP-Beta-NE40E",
+        "vendor": "Huawei",
+        "degree": 1,
+        "is_articulation_point": false,
+        "betweenness": "0.0000",
+        "exposure_score": "85.00",
+        "what_if_isolated_count": 0,
+        "status": "PERIPHERAL"
+      }
+    ],
+    "attack_paths": [
+      {
+        "path_id": "AP-01",
+        "entry_node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "target_node_id": "JUNIPER-PE-EPSILON-MX204",
+        "risk_score": "99.00",
+        "traversal_cost": "0.80",
+        "hops": [
+          {
+            "node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "label": "Core-DC-Alpha-RtrA",
+            "rationale": "Exposed entry point (Telnet, HTTP/Plaintext, SNMPv1/v2c, SSH, IPsec IKEv2, score 100.00/100)"
+          },
+          {
+            "node_id": "JUNIPER-PE-EPSILON-MX204",
+            "label": "PE-Epsilon-MX204",
+            "rationale": "Hop through Mgmt 10.20.0.0/24 plane (breaks against quantum) (2 quantum-vulnerable item(s))"
+          }
+        ],
+        "summary": "Core-DC-Alpha-RtrA -> PE-Epsilon-MX204 (1 hop(s), risk 99.00/100, cost 0.80)"
+      },
+      {
+        "path_id": "AP-02",
+        "entry_node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "target_node_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "risk_score": "99.00",
+        "traversal_cost": "0.80",
+        "hops": [
+          {
+            "node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "label": "Core-DC-Alpha-RtrA",
+            "rationale": "Exposed entry point (Telnet, HTTP/Plaintext, SNMPv1/v2c, SSH, IPsec IKEv2, score 100.00/100)"
+          },
+          {
+            "node_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "label": "Edge-POP-Gamma-CCR",
+            "rationale": "Hop through Mgmt 10.20.0.0/24 plane (breaks against quantum) (1 quantum-vulnerable item(s))"
+          }
+        ],
+        "summary": "Core-DC-Alpha-RtrA -> Edge-POP-Gamma-CCR (1 hop(s), risk 99.00/100, cost 0.80)"
+      },
+      {
+        "path_id": "AP-03",
+        "entry_node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "target_node_id": "ZTE-CORE-PE-DELTA-ZTE",
+        "risk_score": "99.00",
+        "traversal_cost": "0.80",
+        "hops": [
+          {
+            "node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "label": "Core-DC-Alpha-RtrA",
+            "rationale": "Exposed entry point (Telnet, HTTP/Plaintext, SNMPv1/v2c, SSH, IPsec IKEv2, score 100.00/100)"
+          },
+          {
+            "node_id": "ZTE-CORE-PE-DELTA-ZTE",
+            "label": "Core-PE-Delta-ZTE",
+            "rationale": "Hop through Mgmt 10.20.0.0/24 plane (breaks against quantum) (1 quantum-vulnerable item(s))"
+          }
+        ],
+        "summary": "Core-DC-Alpha-RtrA -> Core-PE-Delta-ZTE (1 hop(s), risk 99.00/100, cost 0.80)"
+      },
+      {
+        "path_id": "AP-04",
+        "entry_node_id": "JUNIPER-PE-EPSILON-MX204",
+        "target_node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "risk_score": "99.00",
+        "traversal_cost": "0.80",
+        "hops": [
+          {
+            "node_id": "JUNIPER-PE-EPSILON-MX204",
+            "label": "PE-Epsilon-MX204",
+            "rationale": "Exposed entry point (Telnet, HTTP/Plaintext, SNMPv1/v2c, SSH, IPsec IKEv2, score 100.00/100)"
+          },
+          {
+            "node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "label": "Core-DC-Alpha-RtrA",
+            "rationale": "Hop through Mgmt 10.20.0.0/24 plane (breaks against quantum) (2 quantum-vulnerable item(s))"
+          }
+        ],
+        "summary": "PE-Epsilon-MX204 -> Core-DC-Alpha-RtrA (1 hop(s), risk 99.00/100, cost 0.80)"
+      },
+      {
+        "path_id": "AP-05",
+        "entry_node_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+        "target_node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+        "risk_score": "99.00",
+        "traversal_cost": "0.80",
+        "hops": [
+          {
+            "node_id": "MIKROTIK-EDGE-POP-GAMMA-CCR",
+            "label": "Edge-POP-Gamma-CCR",
+            "rationale": "Exposed entry point (Telnet, HTTP/Plaintext, SNMPv1/v2c, SSH, score 97.00/100)"
+          },
+          {
+            "node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+            "label": "Core-DC-Alpha-RtrA",
+            "rationale": "Hop through Mgmt 10.20.0.0/24 plane (breaks against quantum) (2 quantum-vulnerable item(s))"
+          }
+        ],
+        "summary": "Edge-POP-Gamma-CCR -> Core-DC-Alpha-RtrA (1 hop(s), risk 99.00/100, cost 0.80)"
+      }
+    ],
+    "default_what_if": {
+      "failed_node_id": "CISCO-CORE-DC-ALPHA-RTRA",
+      "failed_label": "Core-DC-Alpha-RtrA",
+      "components_before": 1,
+      "components_after": 4,
+      "spof_triggered": true,
+      "isolated_node_ids": [
+        "HUAWEI-AGG-POP-BETA-NE40E",
+        "JUNIPER-PE-EPSILON-MX204",
+        "MIKROTIK-EDGE-POP-GAMMA-CCR"
+      ],
+      "surviving_core_ids": [
+        "ZTE-CORE-PE-DELTA-ZTE"
+      ],
+      "connectivity_loss_pct": "100.00",
+      "impact_severity": "critical",
+      "summary": "Core-DC-Alpha-RtrA is a single point of failure: 3 device(s) isolated (HUAWEI-AGG-POP-BETA-NE40E, JUNIPER-PE-EPSILON-MX204, MIKROTIK-EDGE-POP-GAMMA-CCR) and 100.00% of connectivity lost."
+    }
+  },
+  "before_configs": {
+    "cisco_core_rtr.cfg": "! Synthetic Cisco IOS-XE Core Router Config (Seralis RFC 5737 Fixture)\r\nversion 17.12\r\nservice timestamps debug datetime msec\r\nservice timestamps log datetime msec\r\n!\r\nhostname Core-DC-Alpha-RtrA\r\n!\r\ninterface Loopback0\r\n ip address 10.20.0.10 255.255.255.255\r\n!\r\ninterface GigabitEthernet0/0/0\r\n description Uplink-Backbone\r\n ip address 192.0.2.1 255.255.255.252\r\n!\r\nip http server\r\nip ssh version 1\r\ncrypto key generate rsa modulus 1024\r\ncrypto ikev2 proposal SER-PROP\r\n!\r\nsnmp-server community public RO\r\nsnmp-server community corp_rw RW\r\n!\r\nline vty 0 4\r\n transport input telnet ssh\r\n!\r\nend\r\n",
+    "huawei_agg_ne40e.cfg": "!Software Version VRP (R) software, Version 8.21 (NE40E V800R021C10)\r\n#\r\nsysname Agg-POP-Beta-NE40E\r\n#\r\ntelnet server enable\r\nhttp server enable\r\nstelnet server enable\r\nssh server compatible-ssh1x enable\r\nrsa local-key-pair create 2048\r\nnetconf\r\n#\r\nsnmp-agent\r\nsnmp-agent sys-info version v2c v3\r\n#\r\ninterface LoopBack0\r\n ip address 10.20.0.20 255.255.255.255\r\n#\r\nuser-interface vty 0 4\r\n protocol inbound all\r\n#\r\nreturn\r\n",
+    "juniper_pe_rtr.conf": "# Juniper Junos synthetic RFC 5737 configuration (vulnerable baseline)\r\nset version 23.4R2-S2\r\nset system host-name PE-Epsilon-MX204\r\nset system services telnet\r\nset system services ftp\r\nset system services ssh protocol-version v1\r\nset system services web-management http\r\nset interfaces lo0 unit 0 family inet address 10.20.0.50/32\r\nset interfaces xe-0/0/0 unit 0 family inet address 198.51.100.50/30\r\nset snmp community public authorization read-write\r\nset security ike proposal IKE-STD dh-group group14\r\nset protocols bgp group EBGP-TRANSIT neighbor 198.51.100.49 peer-as 64520\r\nset protocols ospf area 0.0.0.0 interface xe-0/0/0.0\r\n",
+    "mikrotik_edge_ccr.rsc": "# 2026-12-19 00:00:00 by RouterOS 7.16\r\n# model = CCR2216-1G-12XS-2XQ\r\n/interface bridge\r\nadd name=bridge-mgmt\r\n/system identity\r\nset name=\"Edge-POP-Gamma-CCR\"\r\n/ip address\r\nadd address=10.20.0.30/24 interface=bridge-mgmt network=10.20.0.0\r\n/ip service\r\nset telnet port=23\r\nset ftp port=21\r\nset www port=80\r\nset ssh port=22\r\nset api port=8728\r\nset winbox disabled=yes\r\n/ip ssh\r\nset strong-crypto=no\r\n/snmp\r\nset enabled=yes\r\n/snmp community\r\nset [ find default=yes ] name=public\r\n",
+    "zte_pe_m6000s.cfg": "! ZXR10 M6000-S Configuration Export (ZXROS V6.0)\r\n!\r\nhostname Core-PE-Delta-ZTE\r\n!\r\ntelnet-server enable\r\nssh server enable\r\nssh server version 1\r\ncrypto key generate rsa 1024\r\n!\r\nsnmp-server community public ro\r\n!\r\ninterface loopback1\r\n ip address 10.20.0.40 255.255.255.255\r\n!\r\ninterface xgei-1/1/0/1\r\n description Backbone-Optical-Span\r\n!\r\nend\r\n"
+  },
+  "after_configs": {
+    "cisco_core_rtr.cfg": "! Hardened Cisco IOS-XE Core Router Config (Seralis RFC 5737 Fixture)\r\nversion 17.12\r\nservice timestamps debug datetime msec\r\nservice timestamps log datetime msec\r\nservice password-encryption\r\n!\r\nhostname Core-DC-Alpha-RtrA\r\n!\r\naaa new-model\r\n!\r\ninterface Loopback0\r\n ip address 10.20.0.10 255.255.255.255\r\n!\r\ninterface GigabitEthernet0/0/0\r\n description Uplink-Backbone\r\n ip address 192.0.2.1 255.255.255.252\r\n!\r\nno ip http server\r\nip ssh version 2\r\ncrypto key generate rsa modulus 3072\r\n!\r\nlogging host 192.0.2.50\r\nntp server 192.0.2.123\r\n!\r\nline vty 0 4\r\n access-class MGMT-IN in\r\n transport input ssh\r\n!\r\nend\r\n",
+    "huawei_agg_ne40e.cfg": "!Software Version VRP (R) software, Version 8.21 (NE40E V800R021C10)\r\n#\r\nsysname Agg-POP-Beta-NE40E\r\n#\r\nundo telnet server enable\r\nundo http server enable\r\nstelnet server enable\r\nundo ssh server compatible-ssh1x enable\r\nrsa local-key-pair create 3072\r\n#\r\naaa\r\n authentication-scheme default\r\n#\r\ninfo-center loghost 192.0.2.50\r\nntp-service unicast-server 192.0.2.123\r\nsnmp-agent sys-info version v3\r\n#\r\ninterface LoopBack0\r\n ip address 10.20.0.20 255.255.255.255\r\n#\r\nuser-interface vty 0 4\r\n acl 2000 inbound\r\n protocol inbound ssh\r\n#\r\nreturn\r\n",
+    "juniper_pe_rtr.conf": "# Juniper Junos synthetic RFC 5737 configuration (hardened target)\r\nset version 23.4R2-S2\r\nset system host-name PE-Epsilon-MX204\r\nset system services ssh protocol-version v2\r\nset system services ssh hostkey-algorithm ssh-rsa-2048\r\nset system ntp server 192.0.2.123\r\nset system syslog host 192.0.2.50 any info\r\nset system tacplus-server 192.0.2.60 secret <ANON_SECRET>\r\nset firewall family inet filter MGMT-IN term ALLOW-MGMT from source-address 192.0.2.0/24\r\nset interfaces lo0 unit 0 family inet filter input MGMT-IN\r\nset interfaces lo0 unit 0 family inet address 10.20.0.50/32\r\nset interfaces xe-0/0/0 unit 0 family inet address 198.51.100.50/30\r\nset security ike proposal IKE-STD dh-group group20\r\nset protocols bgp group EBGP-TRANSIT authentication-key <ANON_BGP_KEY>\r\nset protocols bgp group EBGP-TRANSIT neighbor 198.51.100.49 peer-as 64520\r\nset protocols bgp group EBGP-TRANSIT family inet unicast prefix-limit maximum 5000\r\nset protocols ospf area 0.0.0.0 interface xe-0/0/0.0 authentication md5 1 key <ANON_SECRET>\r\n",
+    "mikrotik_edge_ccr.rsc": "# 2026-12-19 00:00:00 by RouterOS 7.16\r\n# model = CCR2216-1G-12XS-2XQ\r\n/interface bridge\r\nadd name=bridge-mgmt\r\n/system identity\r\nset name=\"Edge-POP-Gamma-CCR\"\r\n/ip address\r\nadd address=10.20.0.30/24 interface=bridge-mgmt network=10.20.0.0\r\n/ip service\r\nset telnet disabled=yes\r\nset ftp disabled=yes\r\nset www disabled=yes\r\nset api disabled=yes\r\nset winbox disabled=yes\r\nset ssh port=22 address=192.0.2.0/24\r\n/ip ssh\r\nset strong-crypto=yes host-key-type=ed25519\r\n/user aaa\r\nset use-radius=yes\r\n/system ntp client\r\nset enabled=yes\r\n/system logging action\r\nset remote remote=192.0.2.50\r\n/snmp\r\nset enabled=yes\r\n/snmp community\r\nset [ find default=yes ] name=seralis-v3 security=private\r\n",
+    "zte_pe_m6000s.cfg": "! ZXR10 M6000-S Hardened Configuration Export (ZXROS V6.0)\r\n!\r\nhostname Core-PE-Delta-ZTE\r\n!\r\nno telnet-server enable\r\nssh server enable\r\nssh server version 2\r\nssh server ipv4-access-class MGMT-IN\r\ncrypto key generate rsa 3072\r\n!\r\naaa-authentication-template 1\r\nlogging syslog-server 192.0.2.50\r\nntp server 192.0.2.123\r\n!\r\ninterface loopback1\r\n ip address 10.20.0.40 255.255.255.255\r\n!\r\ninterface xgei-1/1/0/1\r\n description Backbone-Optical-Span\r\n!\r\nend\r\n"
+  }
+}

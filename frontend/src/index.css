@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Sodium: warm neutrals and one colour, the amber of a street lamp.
+ *   accent  what is alive, active, or waiting for you
+ *   ok      checked, nothing to do (ivory, on purpose: it must not call the eye)
+ *   warn    read before you act (straw)
+ *   alert   a limit is missed, or something failed (brick)
+ * Screens only use these names, never a raw palette: both themes follow.
+ */
+:root {
+  --s-canvas: #f4f0e7;
+  --s-bar: #efe9dd;
+  --s-panel: #fbf9f4;
+  --s-field: #ffffff;
+  --s-raised: #ebe5d8;
+  --s-line: rgb(52 42 20 / 0.16);
+  --s-line-strong: rgb(52 42 20 / 0.42);
+  --s-ink: #1d1a14;
+  --s-body: #3b362b;
+  --s-soft: #5a5446;
+  --s-dim: #645d4e;
+  --s-accent: #854c00;
+  --s-accent-strong: #6b3d00;
+  --s-on-accent: #fffaf0;
+  --s-ok: #2c2820;
+  --s-warn: #67500f;
+  --s-warn-strong: #523f0a;
+  --s-alert: #9d3413;
+  --s-alert-strong: #7f290e;
+  --s-on-alert: #fff7f2;
+  --s-grid: rgb(52 42 20 / 0.045);
+}
+
+.dark {
+  --s-canvas: #0c0d0f;
+  --s-bar: #0a0b0d;
+  --s-panel: #121316;
+  --s-field: #0c0d0f;
+  --s-raised: #1c1d21;
+  --s-line: rgb(255 255 255 / 0.09);
+  --s-line-strong: rgb(255 255 255 / 0.26);
+  --s-ink: #ece7de;
+  --s-body: #c9c3b6;
+  --s-soft: #a09b90;
+  --s-dim: #928d82;
+  --s-accent: #f5a623;
+  --s-accent-strong: #ffb84a;
+  --s-on-accent: #15120a;
+  --s-ok: #ece7de;
+  --s-warn: #dcc48d;
+  --s-warn-strong: #e8d6ab;
+  --s-alert: #ee8a62;
+  --s-alert-strong: #f4a585;
+  --s-on-alert: #1a0d07;
+  --s-grid: rgb(236 231 222 / 0.028);
+}
+
+@theme inline {
+  --color-canvas: var(--s-canvas);
+  --color-bar: var(--s-bar);
+  --color-panel: var(--s-panel);
+  --color-field: var(--s-field);
+  --color-raised: var(--s-raised);
+  --color-line: var(--s-line);
+  --color-line-strong: var(--s-line-strong);
+  --color-ink: var(--s-ink);
+  --color-body: var(--s-body);
+  --color-soft: var(--s-soft);
+  --color-dim: var(--s-dim);
+  --color-accent: var(--s-accent);
+  --color-accent-strong: var(--s-accent-strong);
+  --color-on-accent: var(--s-on-accent);
+  --color-ok: var(--s-ok);
+  --color-warn: var(--s-warn);
+  --color-warn-strong: var(--s-warn-strong);
+  --color-alert: var(--s-alert);
+  --color-alert-strong: var(--s-alert-strong);
+  --color-on-alert: var(--s-on-alert);
+}
+
+@theme {
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --font-weight-bold: 600;
+
+  --text-2xs: 0.71875rem;
+  --text-2xs--line-height: 1.45;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1.1875rem;
+  --text-base--line-height: 1.35;
+  --text-lg: 1.375rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.12;
+
+  --radius-md: 0.4375rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 1rem;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--s-canvas);
+    color: var(--s-ink);
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--s-accent);
+    outline-offset: 2px;
+  }
+
+  /* A field must be found at a glance: its outline is stronger than a card's. */
+  input,
+  select,
+  textarea {
+    border-color: var(--s-line-strong) !important;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--s-accent);
+  }
+
+  /* A long list of choices must not push the page wider than a phone. */
+  label,
+  select {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+.seralis-canvas-bg {
+  background-color: var(--s-canvas);
+  background-image:
+    linear-gradient(to right, var(--s-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--s-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.seralis-panel,
+.seralis-card {
+  background-color: var(--s-panel);
+  border: 1px solid var(--s-line);
+}
+
+.seralis-card {
+  border-radius: var(--radius-xl);
+}
+
+.seralis-elevated {
+  background-color: var(--s-raised);
+  border: 1px solid var(--s-line);
+}
+
+/* The chosen tab or option: an amber wash, never a full block, which is kept for the one main action. */
+.seralis-signal-pill {
+  background-color: color-mix(in srgb, var(--s-accent) 13%, transparent);
+  color: var(--s-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-accent) 45%, transparent);
+}
+
+.seralis-mono-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small caps label of a card or a drawing. */
+.seralis-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--s-dim);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--s-line-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--s-accent);
+}
+
+.cm-mergeView .cm-editor {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Printing the recovery codes prints nothing else. */
+@media print {
+  body:has(.seralis-print) * {
+    visibility: hidden;
+  }
+  body:has(.seralis-print) .seralis-print,
+  body:has(.seralis-print) .seralis-print * {
+    visibility: visible;
+    color: #000;
+  }
+  body:has(.seralis-print) .seralis-print {
+    position: fixed;
+    inset: 0 auto auto 0;
+    background: #fff;
+  }
+}

@@ -1,0 +1,100 @@
+# Seralis Anti-Lock-In Multi-Vendor Telemetry Profiles (4-tier read-only extraction)
+# Verified: 2026-12-19 | Zero proprietary NMS required | Read-only legal telemetry paths
+
+verified_date: "2026-12-19"
+profiles:
+  - id: cisco_ios_xe_optical_core
+    vendor: "Cisco"
+    platform: "IOS-XE / Catalyst / ASR / ISR"
+    layers: ["optical", "core"]
+    standards: ["SFF-8472", "OpenConfig", "RFC 8348"]
+    gnmi_paths:
+      - "/components/component/transceiver/state/output-power"
+      - "/components/component/transceiver/state/input-power"
+      - "/components/component/transceiver/state/laser-bias-current"
+      - "/network-instances/network-instance/protocols/protocol/bgp/neighbors"
+    snmpv3_oids:
+      - "1.3.6.1.4.1.9.9.91.1.1.1.1.4 (CISCO-ENTITY-SENSOR-MIB DOM Rx/Tx/Bias)"
+      - "1.3.6.1.2.1.15.3.1.2 (BGP4-MIB bgpPeerState)"
+    readonly_cli:
+      - "show interfaces transceiver detail"
+      - "show ip bgp summary"
+      - "show ip ospf neighbor"
+    nms_bypass_notes: "Extracts SFP/SFP+ DOM laser bias & Rx power without DNA Center / Prime."
+
+  - id: huawei_vrp_optix_rtn
+    vendor: "Huawei"
+    platform: "VRP (NE40E/AR) & OptiX RTN Microwave"
+    layers: ["optical", "microwave", "core"]
+    standards: ["SFF-8472", "RFC 8561", "G.826"]
+    gnmi_paths:
+      - "/ietf-microwave-radio-link:microwave-radio-link/radio-link-terminal"
+      - "/huawei-optical-module:optical-modules/optical-module"
+    snmpv3_oids:
+      - "1.3.6.1.4.1.2011.5.25.31.1.1.3.1 (HUAWEI-ENTITY-EXTENT-MIB Optical DOM)"
+      - "1.3.6.1.4.1.2011.2.25.4.40 (OptiX RTN RSL / Tx / ACM / G.826)"
+    readonly_cli:
+      - "display transceiver verbose"
+      - "display radio-link status"
+      - "display bgp peer"
+    nms_bypass_notes: "Direct DOM + RTN RSL/ACM read-only extraction without NCE / U2000 license."
+
+  - id: ceragon_fibeair_ip50
+    vendor: "Ceragon"
+    platform: "FibeAir IP-50C / IP-50EX / IP-20"
+    layers: ["microwave", "optical"]
+    standards: ["RFC 8561", "G.826", "NETCONF"]
+    gnmi_paths:
+      - "/ietf-microwave-radio-link:microwave-radio-link/carrier-termination"
+    snmpv3_oids:
+      - "1.3.6.1.4.1.2281.10.7.1.1 (MWRM RSL, MSE, Tx Power, ACM Profile)"
+      - "1.3.6.1.4.1.2281.10.7.2.1 (G.826 ES / SES / UAS counters)"
+    readonly_cli:
+      - "radio show status"
+      - "radio pm g826 show current"
+    nms_bypass_notes: "Bypasses NetMaster NMS paywall for ACM profile & clear-sky RSL drift."
+
+  - id: ericsson_minilink_6363
+    vendor: "Ericsson"
+    platform: "MINI-LINK 6363 / 6600"
+    layers: ["microwave", "optical"]
+    standards: ["RFC 8561", "NETCONF/YANG", "SFF-8472"]
+    gnmi_paths:
+      - "/ietf-microwave-radio-link:microwave-radio-link"
+      - "/ietf-hardware:hardware/component/sensor-data"
+    snmpv3_oids:
+      - "1.3.6.1.4.1.193.81.3.4.3.1 (XF-RF-MIB RSL / Tx / XPI / ACM)"
+    readonly_cli:
+      - "show radio link performance"
+      - "show interface optical-diagnostics"
+    nms_bypass_notes: "Open YANG RFC 8561 & SNMPv3 extraction without ENM / Mini-Link Craft."
+
+  - id: nokia_sros_core_optical
+    vendor: "Nokia"
+    platform: "SR OS (7750 SR / 7250 IXR)"
+    layers: ["optical", "core"]
+    standards: ["OpenConfig", "gNMI", "SFF-8472", "CMIS"]
+    gnmi_paths:
+      - "/state/port/transceiver/digital-diagnostic-monitoring"
+      - "/state/router/bgp/neighbor/statistics"
+    snmpv3_oids:
+      - "1.3.6.1.4.1.6527.3.1.2.2.4.31 (TIMETRA-PORT-MIB DDM Rx/Tx/Bias/Temp)"
+    readonly_cli:
+      - "show port detail"
+      - "show router bgp summary"
+    nms_bypass_notes: "Native gNMI & TIMETRA DDM telemetry without Nokia NSP licensing."
+
+  - id: vsat_newtec_idirect_hub
+    vendor: "ST Engineering (Newtec / iDirect)"
+    platform: "Dialog MDM2510/5010 & Evolution X7 / Velocity"
+    layers: ["vsat"]
+    standards: ["DVB-S2X", "SNMPv3", "REST/CSV"]
+    gnmi_paths:
+      - "local-rest:/api/v1/modem/status (Es/N0, MODCOD, BUC Tx/Temp)"
+    snmpv3_oids:
+      - "1.3.6.1.4.1.5835.5.2.100 (Newtec Demod Es/N0, C/N0, MODCOD, Lock)"
+      - "1.3.6.1.4.1.13732.1.4.1 (iDirect Remote Rx SNR, Tx Power, Temp)"
+    readonly_cli:
+      - "show demod status"
+      - "show buc telemetry"
+    nms_bypass_notes: "Direct modem SNMPv3 / local REST polling bypassing hub NMS reporting limits."

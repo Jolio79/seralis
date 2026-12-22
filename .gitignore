@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.pytest_tmp/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Environment & Secrets (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+vault/
+keys/
+
+# Local artifacts & private data
+artifacts/
+reports_out/
+corpus_prive/
+*.sqlite
+*.db
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+frontend/dist-demo/
+playwright-report/
+test-results/
+
+# Rust native core build artifacts
+crates/*/target/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,295 @@
+schema_version: "1.0"
+rules:
+  - id: SER-NET-001
+    vendors: [cisco-ios, huawei-vrp, zte-zxros, mikrotik-routeros, juniper-junos, fortinet-fortios, arista-eos, nokia-sros]
+    category: cleartext_management
+    severity: critical
+    title: Cleartext Telnet management enabled
+    description: Telnet transmits administrative credentials and sessions in cleartext.
+    condition_cel: "facts.telnet_enabled == true"
+    remediation_by_vendor:
+      cisco-ios:
+        summary: Enforce SSH-only transport on all VTY lines.
+        risk: LOCKOUT_RISK
+        commands:
+          - "line vty 0 15"
+          - " transport input ssh"
+        rollback:
+          - "line vty 0 15"
+          - " transport input telnet ssh"
+      huawei-vrp:
+        summary: Disable Telnet server and enforce SSH inbound on VTY lines.
+        risk: LOCKOUT_RISK
+        commands:
+          - "undo telnet server enable"
+          - "user-interface vty 0 4"
+          - " protocol inbound ssh"
+        rollback:
+          - "telnet server enable"
+          - "user-interface vty 0 4"
+          - " protocol inbound all"
+      zte-zxros:
+        summary: Disable Telnet server and enforce SSHv2 management only.
+        risk: LOCKOUT_RISK
+        commands:
+          - "no telnet-server enable"
+          - "ssh server version 2"
+        rollback:
+          - "telnet-server enable"
+      mikrotik-routeros:
+        summary: Disable RouterOS Telnet service in /ip service.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "/ip service set telnet disabled=yes"
+        rollback:
+          - "/ip service set telnet disabled=no"
+      juniper-junos:
+        summary: Delete Telnet service and enforce SSHv2 management on Junos.
+        risk: LOCKOUT_RISK
+        commands:
+          - "delete system services telnet"
+          - "set system services ssh protocol-version v2"
+        rollback:
+          - "set system services telnet"
+      fortinet-fortios:
+        summary: Remove telnet from interface allowaccess on FortiGate.
+        risk: LOCKOUT_RISK
+        commands:
+          - "config system interface"
+          - " edit port1"
+          - " set allowaccess ping https ssh"
+        rollback:
+          - "set allowaccess ping https ssh telnet"
+      arista-eos:
+        summary: Disable management telnet daemon on Arista EOS.
+        risk: LOCKOUT_RISK
+        commands:
+          - "no management telnet"
+        rollback:
+          - "management telnet"
+      nokia-sros:
+        summary: Disable telnet-server under configure system security.
+        risk: LOCKOUT_RISK
+        commands:
+          - "configure system security no telnet-server"
+        rollback:
+          - "configure system security telnet-server"
+
+  - id: SER-NET-002
+    vendors: [cisco-ios, huawei-vrp, zte-zxros, mikrotik-routeros, juniper-junos, fortinet-fortios, arista-eos, nokia-sros]
+    category: cleartext_management
+    severity: high
+    title: Unencrypted HTTP / FTP / API management service enabled
+    description: Plaintext management services expose credentials and configuration traffic.
+    condition_cel: "facts.http_enabled == true || facts.ftp_enabled == true || facts.cleartext_api_enabled == true"
+    remediation_by_vendor:
+      cisco-ios:
+        summary: Disable plaintext HTTP server and restrict HTTPS to management VRF.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "no ip http server"
+          - "ip http secure-server"
+        rollback:
+          - "ip http server"
+      huawei-vrp:
+        summary: Disable unencrypted HTTP web management service.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "undo http server enable"
+        rollback:
+          - "http server enable"
+      zte-zxros:
+        summary: Disable unencrypted HTTP/FTP management servers.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "no http-server enable"
+          - "no ftp-server enable"
+        rollback:
+          - "http-server enable"
+      mikrotik-routeros:
+        summary: Disable plaintext ftp, www and api services and restrict SSH/Winbox via ACL.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "/ip service set ftp disabled=yes"
+          - "/ip service set www disabled=yes"
+          - "/ip service set api disabled=yes"
+        rollback:
+          - "/ip service set www disabled=no"
+      juniper-junos:
+        summary: Disable unencrypted HTTP web-management and FTP services on Junos.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "delete system services web-management http"
+          - "delete system services ftp"
+        rollback:
+          - "set system services web-management http"
+      fortinet-fortios:
+        summary: Remove plaintext http from FortiGate allowaccess and enforce HTTPS.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "set allowaccess ping https ssh"
+        rollback:
+          - "set allowaccess ping https http ssh"
+      arista-eos:
+        summary: Disable plaintext HTTP eAPI on Arista EOS and enforce HTTPS.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "management api http-commands"
+          - " no protocol http"
+          - " protocol https"
+        rollback:
+          - "protocol http"
+      nokia-sros:
+        summary: Disable plaintext ftp-server on Nokia SR OS.
+        risk: MAINTENANCE_WINDOW
+        commands:
+          - "configure system security no ftp-server"
+        rollback:
+          - "configure system security ftp-server"
+
+  - id: SER-NET-004
+    vendors: [cisco-ios, huawei-vrp, zte-zxros, mikrotik-routeros, juniper-junos, fortinet-fortios, arista-eos, nokia-sros]
+    category: weak_ssh
+    severity: high
+    title: Legacy SSHv1 or weak SSH cryptographic profile enabled
+    description: SSHv1 or non-hardened SSH parameters expose administrative sessions to downgrade and crypto attacks.
+    condition_cel: "facts.ssh_v1_enabled == true || facts.ssh_strong_crypto == false"
+    remediation_by_vendor:
+      cisco-ios:
+        summary: Enforce SSH version 2 exclusively.
+        risk: LOCKOUT_RISK
+        commands:
+          - "ip ssh version 2"
+        rollback:
+          - "no ip ssh version"
+      huawei-vrp:
+        summary: Disable SSHv1.x backward compatibility.
+        risk: LOCKOUT_RISK
+        commands:
+          - "undo ssh server compatible-ssh1x enable"
+        rollback:
+          - "ssh server compatible-ssh1x enable"
+      zte-zxros:
+        summary: Enforce SSH server version 2 exclusively.
+        risk: LOCKOUT_RISK
+        commands:
+          - "ssh server version 2"
+        rollback:
+          - "ssh server version 1"
+      mikrotik-routeros:
+        summary: Enforce strong-crypto=yes on RouterOS SSH daemon.
+        risk: LOCKOUT_RISK
+        commands:
+          - "/ip ssh set strong-crypto=yes"
+        rollback:
+          - "/ip ssh set strong-crypto=no"
+      juniper-junos:
+        summary: Enforce SSH protocol-version v2 exclusively on Junos.
+        risk: LOCKOUT_RISK
+        commands:
+          - "set system services ssh protocol-version v2"
+        rollback:
+          - "delete system services ssh protocol-version"
+      fortinet-fortios:
+        summary: Disable SSHv1 and enable strong-crypto globally on FortiGate.
+        risk: LOCKOUT_RISK
+        commands:
+          - "config system global"
+          - " set admin-ssh-v1 disable"
+          - " set strong-crypto enable"
+        rollback:
+          - "set admin-ssh-v1 enable"
+      arista-eos:
+        summary: Enforce hardened management ssh profile on Arista EOS.
+        risk: LOCKOUT_RISK
+        commands:
+          - "management ssh"
+          - " cipher aes256-gcm@openssh.com"
+        rollback:
+          - "no management ssh"
+      nokia-sros:
+        summary: Enforce SSH version 2 exclusively on Nokia SR OS.
+        risk: LOCKOUT_RISK
+        commands:
+          - "configure system security ssh version 2"
+        rollback:
+          - "configure system security ssh version 1"
+
+  - id: SER-NET-006
+    vendors: [cisco-ios, huawei-vrp, zte-zxros, mikrotik-routeros, juniper-junos, fortinet-fortios, arista-eos, nokia-sros]
+    category: access_control
+    severity: medium
+    title: Management VTY / SSH access not restricted by ACL
+    description: Unrestricted administrative access increases exposure to brute-force and lateral movement.
+    condition_cel: "facts.vty_acl_configured == false"
+    remediation_by_vendor:
+      cisco-ios:
+        summary: Apply an inbound management ACL to VTY lines.
+        risk: LOCKOUT_RISK
+        commands:
+          - "ip access-list standard MGMT-IN"
+          - " permit 192.0.2.0 0.0.0.255"
+          - "line vty 0 15"
+          - " access-class MGMT-IN in"
+        rollback:
+          - "line vty 0 15"
+          - " no access-class MGMT-IN in"
+      huawei-vrp:
+        summary: Bind an inbound ACL to user-interface vty 0 4.
+        risk: LOCKOUT_RISK
+        commands:
+          - "acl 2000"
+          - " rule 5 permit source 192.0.2.0 0.0.0.255"
+          - "user-interface vty 0 4"
+          - " acl 2000 inbound"
+        rollback:
+          - "user-interface vty 0 4"
+          - " undo acl 2000 inbound"
+      zte-zxros:
+        summary: Restrict SSH/VTY management access with a management ACL.
+        risk: LOCKOUT_RISK
+        commands:
+          - "ipv4-access-list MGMT-IN"
+          - " rule 10 permit 192.0.2.0 0.0.0.255"
+          - "ssh server ipv4-access-class MGMT-IN"
+        rollback:
+          - "no ssh server ipv4-access-class"
+      mikrotik-routeros:
+        summary: Restrict /ip service ssh with an explicit management address= subnet.
+        risk: LOCKOUT_RISK
+        commands:
+          - "/ip service set ssh address=192.0.2.0/24"
+        rollback:
+          - "/ip service set ssh address=0.0.0.0/0"
+      juniper-junos:
+        summary: Apply a loopback firewall input filter restricting management access.
+        risk: LOCKOUT_RISK
+        commands:
+          - "set firewall family inet filter MGMT-IN term ALLOW from source-address 192.0.2.0/24"
+          - "set interfaces lo0 unit 0 family inet filter input MGMT-IN"
+        rollback:
+          - "delete interfaces lo0 unit 0 family inet filter input MGMT-IN"
+      fortinet-fortios:
+        summary: Restrict FortiGate admin logins using explicit trusthost subnets.
+        risk: LOCKOUT_RISK
+        commands:
+          - "config system admin"
+          - " edit secops"
+          - " set trusthost1 192.0.2.0 255.255.255.0"
+        rollback:
+          - "unset trusthost1"
+      arista-eos:
+        summary: Bind an inbound management ACL to Arista EOS SSH service.
+        risk: LOCKOUT_RISK
+        commands:
+          - "management ssh"
+          - " ip access-group MGMT-IN in"
+        rollback:
+          - "no ip access-group MGMT-IN in"
+      nokia-sros:
+        summary: Configure a CPM filter restricting management plane access on SR OS.
+        risk: LOCKOUT_RISK
+        commands:
+          - "configure system security cpm-filter"
+        rollback:
+          - "configure system security no cpm-filter"

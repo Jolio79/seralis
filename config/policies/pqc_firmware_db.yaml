@@ -1,0 +1,75 @@
+schema_version: "1.0"
+reference: "Seralis PQC Firmware Readiness Matrix (NIST IR 8547 / RFC 8784 / RFC 9370)"
+verified_date: "2026-12-19"
+entries:
+  - vendor: Cisco
+    os_family: IOS-XE
+    min_version_rfc8784_ppk: "17.6.1"
+    min_version_rfc9370_mlkem: "17.15.1 (roadmap / hybrid IKEv2)"
+    ml_kem_ssh_status: "partial_roadmap"
+    interim_mitigation: "Enable IKEv2 PPK (RFC 8784) with AES-256-GCM now, and plan the update to IOS-XE 17.15 or later."
+    source: "Cisco IOS-XE Security & IPsec Release Notes (verified 2026-12-19)"
+
+  - vendor: Fortinet
+    os_family: FortiOS
+    min_version_rfc8784_ppk: "7.2.0"
+    min_version_rfc9370_mlkem: "7.6.0 (ML-KEM IKEv2 hybrid)"
+    ml_kem_ssh_status: "supported_ikev2_tls"
+    interim_mitigation: "Move to FortiOS 7.6 or later for hybrid IKEv2 ML-KEM (RFC 9370), or enable PPK on 7.2/7.4."
+    source: "Fortinet FortiOS 7.4/7.6 Post-Quantum Cryptography Guide (verified 2026-12-19)"
+
+  - vendor: Juniper
+    os_family: Junos
+    min_version_rfc8784_ppk: "22.4R1"
+    min_version_rfc9370_mlkem: "24.2R1 (SRX/MX hybrid IKEv2)"
+    ml_kem_ssh_status: "partial_roadmap"
+    interim_mitigation: "Enable RFC 8784 PPK on SRX/MX and plan Junos 24.2 or later for RFC 9370."
+    source: "Juniper Junos Security & IPsec Documentation (verified 2026-12-19)"
+
+  - vendor: Huawei
+    os_family: VRP
+    min_version_rfc8784_ppk: "V800R022C00 (depends on the NE/USG platform)"
+    min_version_rfc9370_mlkem: "roadmap_enterprise"
+    ml_kem_ssh_status: "not_confirmed_check_release"
+    interim_mitigation: "Check PPK support on your exact VRP version, or tunnel through a post-quantum IPsec gateway (RFC 9370 / PPK)."
+    source: "Huawei VRP Security Advisories (verified 2026-12-19)"
+
+  - vendor: MikroTik
+    os_family: RouterOS
+    min_version_rfc8784_ppk: "non_natif_7.16 (utiliser WireGuard PSK / tunnel PQC)"
+    min_version_rfc9370_mlkem: "roadmap"
+    ml_kem_ssh_status: "not_supported_yet"
+    interim_mitigation: "Use WireGuard with a 256-bit PresharedKey until RouterOS supports ML-KEM."
+    source: "MikroTik RouterOS 7.x Changelog (verified 2026-12-19)"
+
+  - vendor: ZTE
+    os_family: ZXROS
+    min_version_rfc8784_ppk: "verifier_release_operateur"
+    min_version_rfc9370_mlkem: "roadmap"
+    ml_kem_ssh_status: "not_confirmed_check_release"
+    interim_mitigation: "Isolate management in an out-of-band VRF behind an OpenSSH 10.6 bastion (X25519MLKEM768), and encrypt transport outside the router."
+    source: "ZTE ZXROS Operator Advisory Baseline (verified 2026-12-19)"
+
+  - vendor: Arista
+    os_family: EOS
+    min_version_rfc8784_ppk: "MACsec-256 (AES-256-GCM)"
+    min_version_rfc9370_mlkem: "EOS 4.33+ (OpenSSH hybrid KEX)"
+    ml_kem_ssh_status: "supported_hybrid_ssh"
+    interim_mitigation: "Enable MACsec AES-256-GCM between data centres, and hybrid OpenSSH mlkem768x25519 on EOS 4.33 or later."
+    source: "Arista EOS Security Release Notes (verified 2026-12-19)"
+
+  - vendor: Nokia
+    os_family: "SR OS"
+    min_version_rfc8784_ppk: "MACsec-256 / IPsec PPK 23.10+"
+    min_version_rfc9370_mlkem: "24.7+ (Quantum-Safe Optical / IPsec roadmap)"
+    ml_kem_ssh_status: "partial_roadmap"
+    interim_mitigation: "Enable MACsec AES-256-GCM and Nokia quantum-safe symmetric keys on optical and IPsec backbones."
+    source: "Nokia SR OS Security Guide (verified 2026-12-19)"
+
+  - vendor: OpenSSH
+    os_family: "OpenSSH"
+    min_version_rfc8784_ppk: "N/A"
+    min_version_rfc9370_mlkem: "9.9+ (mlkem768x25519-sha256 is the default in 10.x)"
+    ml_kem_ssh_status: "default_hybrid_ready"
+    interim_mitigation: "Deploy OpenSSH 10.0 or later on every network admin bastion."
+    source: "OpenSSH Release Notes 9.9 / 10.x (verified 2026-12-19)"

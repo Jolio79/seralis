@@ -1,0 +1,50 @@
+# RFC 5737 synthetic E2E Access-Transport-Core presets for Seralis Discover (SG-02 compliant).
+presets:
+  multi_branch_bank:
+    snapshot_id: preset-bank-j0
+    profile_name: "Multi-branch bank (access · WAN and satellite · core banking)"
+    protocols_parsed: [lldp, ospf, bgp, vrf, arp]
+    nodes:
+      - {node_id: ag-nord, label: North-Branch-CPE, tier: access, role: "Bank branch CPE", vendor: Cisco, mgmt_ip: "192.0.2.11", site: North-Branch, health: ok, processing_ms: "1.10", protocols: [lldp, ospf]}
+      - {node_id: ag-sud, label: South-Branch-CPE, tier: access, role: "Branch CPE and cash machine", vendor: Fortinet, mgmt_ip: "192.0.2.12", site: South-Branch, health: warn, processing_ms: "1.40", protocols: [lldp, bgp], issue_summary: "IKEv2 IPsec tunnel without a post-quantum PPK"}
+      - {node_id: wan-fiber, label: PE-MPLS-Main, tier: transport, role: "Operator MPLS transport", vendor: Huawei, mgmt_ip: "198.51.100.10", site: Metro-Ring, health: ok, processing_ms: "0.90", protocols: [ospf, vrf], vrf_names: [VRF-SWIFT, VRF-BRANCHES]}
+      - {node_id: wan-vsat, label: Hub-VSAT-Backup, tier: transport, role: "Ku-band satellite backup", vendor: Newtec, mgmt_ip: "198.51.100.20", site: Teleport-Backup, health: warn, processing_ms: "6.50", protocols: [bgp], issue_summary: "Equatorial rain, modulation reduced to 8PSK"}
+      - {node_id: fw-core, label: FW-Core-Banking, tier: core, role: "PCI/SWIFT firewall", vendor: Fortinet, mgmt_ip: "203.0.113.10", site: DC-Main, health: ok, processing_ms: "1.80", protocols: [bgp, vrf], vrf_names: [VRF-SWIFT]}
+      - {node_id: core-swift, label: Core-Banking-SWIFT, tier: core, role: "Card payment and SWIFT servers", vendor: Linux, mgmt_ip: "203.0.113.20", site: DC-Main, health: ok, processing_ms: "0.60", protocols: [arp]}
+      - {node_id: isp-gw, label: Passerelle-SWIFTNet, tier: edge, role: "Interconnexion Interbancaire", vendor: Juniper, mgmt_ip: "203.0.113.254", site: Interconnect, health: ok, processing_ms: "1.20", protocols: [bgp]}
+    links:
+      - {link_id: l1, source: ag-nord, target: wan-fiber, medium: fiber, label: "Fibre L2VPN 1 Gbps", distance_km: "14.00", capacity_mbps: "1000.00", utilization_pct: "32.00", health: ok}
+      - {link_id: l2, source: ag-sud, target: wan-vsat, medium: vsat_geo, label: "Ku GEO satellite backup", distance_km: "35786.00", capacity_mbps: "25.00", utilization_pct: "78.00", packet_loss_pct: "0.3500", jitter_ms: "14.00", health: warn, issue_summary: "GEO latency 505 ms plus 4.6 dB of rain fade"}
+      - {link_id: l3, source: wan-fiber, target: fw-core, medium: fiber, label: "Tronc MPLS 10G", distance_km: "8.00", capacity_mbps: "10000.00", utilization_pct: "29.00", health: ok}
+      - {link_id: l4, source: wan-vsat, target: fw-core, medium: fiber, label: "Backhaul Teleport 1G", distance_km: "22.00", capacity_mbps: "1000.00", utilization_pct: "41.00", health: ok}
+      - {link_id: l5, source: fw-core, target: core-swift, medium: ethernet, label: "Zone PCI/SWIFT 10G", distance_km: "0.20", capacity_mbps: "10000.00", utilization_pct: "22.00", health: ok}
+      - {link_id: l6, source: fw-core, target: isp-gw, medium: bgp_wan, label: "eBGP SWIFTNet", distance_km: "35.00", capacity_mbps: "2000.00", utilization_pct: "38.00", health: ok}
+    flows:
+      - {flow_id: f-bank-1, name: "Card payments, north branch → SWIFT", service_class: banking, path_node_ids: [ag-nord, wan-fiber, fw-core, core-swift], health: ok, summary: "Healthy on MPLS fibre (RTT < 12 ms)"}
+      - {flow_id: f-bank-2, name: "South branch (GEO satellite backup)", service_class: banking, path_node_ids: [ag-sud, wan-vsat, fw-core, core-swift], health: warn, summary: "Degraded, GEO satellite backup active"}
+
+  telecom_operator:
+    snapshot_id: preset-telecom-j0
+    profile_name: "Telecom operator (5G, FTTH and satellite access · microwave and DWDM · 5G core)"
+    protocols_parsed: [lldp, stp, ospf, bgp, vrf]
+    nodes:
+      - {node_id: gnb-est, label: gNodeB-5G-East, tier: access, role: "4G/5G mobile site", vendor: Ericsson, mgmt_ip: "192.0.2.21", site: East-Site, health: ok, processing_ms: "1.20", protocols: [lldp]}
+      - {node_id: olt-centre, label: OLT-XGS-PON-Central, tier: access, role: "FTTH and business access", vendor: Huawei, mgmt_ip: "192.0.2.22", site: Central-Office, health: ok, processing_ms: "0.90", protocols: [lldp, stp]}
+      - {node_id: vsat-rural, label: VSAT-Rural-Remote, tier: access, role: "Remote satellite site", vendor: Newtec, mgmt_ip: "192.0.2.23", site: Rural-Area, health: warn, processing_ms: "4.20", protocols: [bgp], issue_summary: "Rain margin down to 4.6 dB"}
+      - {node_id: fh-relais, label: FH-Backhaul-15GHz, tier: transport, role: "18 km microwave hop", vendor: Ceragon, mgmt_ip: "198.51.100.31", site: Hill-Relay, health: critical, processing_ms: "1.50", protocols: [lldp, ospf], issue_summary: "Rain and multipath fading, SFP laser may fail in 13 days"}
+      - {node_id: agg-ring, label: PE-Agg-DWDM-01, tier: transport, role: "100G DWDM fibre ring", vendor: Nokia, mgmt_ip: "198.51.100.32", site: POP-Metro, health: ok, processing_ms: "0.70", protocols: [lldp, ospf, vrf], vrf_names: [VRF-5G, VRF-B2B]}
+      - {node_id: core-pe, label: Core-MPLS-SRv6-01, tier: core, role: "IP/MPLS core", vendor: Cisco, mgmt_ip: "203.0.113.11", site: DC-Core, health: warn, processing_ms: "0.80", protocols: [ospf, bgp, vrf], issue_summary: "2 IPsec tunnels exposed to harvest-now-decrypt-later (RSA-2048)"}
+      - {node_id: core-5gc, label: 5GC-UPF-BNG-CGNAT, tier: core, role: "5G core / BNG / CGNAT", vendor: Juniper, mgmt_ip: "203.0.113.12", site: DC-Core, health: ok, processing_ms: "1.60", protocols: [bgp]}
+      - {node_id: ixp-edge, label: Edge-BGP-IXP-Transit, tier: edge, role: "Peering IXP & Transit Internet", vendor: Arista, mgmt_ip: "203.0.113.250", site: IXP-Edge, health: ok, processing_ms: "1.10", protocols: [bgp]}
+    links:
+      - {link_id: t1, source: gnb-est, target: fh-relais, medium: fh, label: "Microwave 15 GHz · 18 km (ACM)", distance_km: "18.00", capacity_mbps: "680.00", utilization_pct: "88.00", packet_loss_pct: "0.4500", jitter_ms: "6.20", health: critical, issue_summary: "Rain lowers the modulation, link congested"}
+      - {link_id: t2, source: olt-centre, target: agg-ring, medium: fiber, label: "DWDM fibre 10G (DOM)", distance_km: "12.50", capacity_mbps: "10000.00", utilization_pct: "44.00", health: ok}
+      - {link_id: t3, source: vsat-rural, target: agg-ring, medium: vsat_geo, label: "Ku GEO satellite backhaul", distance_km: "35786.00", capacity_mbps: "44.50", utilization_pct: "65.00", packet_loss_pct: "0.1500", jitter_ms: "12.00", health: warn, issue_summary: "GEO latency 502 ms"}
+      - {link_id: t4, source: fh-relais, target: core-pe, medium: fiber, label: "10G aggregation fibre", distance_km: "9.00", capacity_mbps: "10000.00", utilization_pct: "52.00", health: ok}
+      - {link_id: t5, source: agg-ring, target: core-pe, medium: fiber, label: "Tronc DWDM 100G", distance_km: "16.00", capacity_mbps: "100000.00", utilization_pct: "38.00", health: ok}
+      - {link_id: t6, source: core-pe, target: core-5gc, medium: fiber, label: "40G core interconnect", distance_km: "0.50", capacity_mbps: "40000.00", utilization_pct: "41.00", health: ok}
+      - {link_id: t7, source: core-5gc, target: ixp-edge, medium: bgp_wan, label: "eBGP RPKI-ROV 40G", distance_km: "25.00", capacity_mbps: "40000.00", utilization_pct: "49.00", health: ok}
+    flows:
+      - {flow_id: f-op-1, name: "Business FTTH traffic → internet exchange", service_class: internet, path_node_ids: [olt-centre, agg-ring, core-pe, core-5gc, ixp-edge], health: ok, summary: "Healthy all-fibre path (< 10 ms)"}
+      - {flow_id: f-op-2, name: "East 5G backhaul → 5G core (microwave)", service_class: mobile_5g, path_node_ids: [gnb-est, fh-relais, core-pe, core-5gc], health: critical, summary: "Bottleneck on the 15 GHz microwave link"}
+      - {flow_id: f-op-3, name: "Rural satellite site → core & IXP", service_class: voip, path_node_ids: [vsat-rural, agg-ring, core-pe, core-5gc, ixp-edge], health: warn, summary: "GEO latency too high for VoIP"}

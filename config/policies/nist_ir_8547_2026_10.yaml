@@ -1,0 +1,91 @@
+schema_version: "1.0"
+policy_id: "nist-ir-8547-2026-10"
+reference: "NIST IR 8547"
+title: "Transition to Post-Quantum Cryptography Standards"
+published_date: "2026-10-27"
+reference_url: "https://csrc.nist.gov/pubs/ir/8547/final"
+note: >-
+  Deadlines apply to every classical asymmetric key size (including RSA-3072 and
+  ECDSA-P256/P384). Only the classical 112-bit minimum distinguishes immediate
+  classical criticality before 2030. Symmetric primitives are evaluated against
+  Grover halving (prefer AES-256 / SHA-384+ / MACsec-256).
+
+profiles:
+  standard:
+    key_establishment_deprecated_after: "2030-12-31"
+    key_establishment_disallowed_after: "2035-12-31"
+    signature_deprecated_after: "2030-12-31"
+    signature_disallowed_after: "2035-12-31"
+  sensitive:
+    key_establishment_deprecated_after: "2030-12-31"
+    key_establishment_disallowed_after: "2030-12-31"
+    signature_deprecated_after: "2030-12-31"
+    signature_disallowed_after: "2031-12-31"
+
+families:
+  RSA:
+    kind: signature_or_kem
+    deprecated_after: "2030-12-31"
+    disallowed_after: "2035-12-31"
+    classical_min_bits: 2048
+    cbom_primitive: pke
+  DSA:
+    kind: signature
+    deprecated_after: "2030-12-31"
+    disallowed_after: "2035-12-31"
+    classical_min_bits: 2048
+    cbom_primitive: signature
+  ECDSA:
+    kind: signature
+    deprecated_after: "2030-12-31"
+    disallowed_after: "2035-12-31"
+    classical_min_bits: 224
+    cbom_primitive: signature
+  EDDSA:
+    kind: signature
+    deprecated_after: "2030-12-31"
+    disallowed_after: "2035-12-31"
+    classical_min_bits: 255
+    cbom_primitive: signature
+  DH:
+    kind: key_establishment
+    deprecated_after: "2030-12-31"
+    disallowed_after: "2035-12-31"
+    classical_min_bits: 2048
+    cbom_primitive: key-agree
+  ECDH:
+    kind: key_establishment
+    deprecated_after: "2030-12-31"
+    disallowed_after: "2035-12-31"
+    classical_min_bits: 224
+    cbom_primitive: key-agree
+
+symmetric_grover:
+  broken_classical:
+    - DES
+    - 3DES
+    - RC4
+    - MD5
+    - SHA-1
+    - SHA1
+  grover_transition:
+    - AES-128
+    - AES128
+  grover_ready:
+    - AES-256
+    - AES256
+    - CHACHA20-POLY1305
+    - MACSEC-256
+    - SHA-384
+    - SHA384
+    - SHA-512
+    - SHA512
+
+targets:
+  key_establishment: "ML-KEM (FIPS 203), hybrid first (X25519MLKEM768 for TLS/OpenSSH 10.6, RFC 9370 for IKEv2)"
+  signature: "ML-DSA (FIPS 204) or SLH-DSA (FIPS 205)"
+  signature_or_kem: "ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures"
+  ipsec_interim_ppk: >-
+    For legacy routers/VSAT modems lacking ML-KEM firmware before 2030, activate
+    IKEv2 Post-Quantum Pre-Shared Keys (RFC 8784 PPK) immediately to block Harvest-Now-Decrypt-Later.
+  symmetric_target: "AES-256-GCM / ChaCha20-Poly1305 / MACsec-256 (IEEE 802.1AE) and SHA-384+"

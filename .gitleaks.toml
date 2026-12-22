@@ -1,0 +1,11 @@
+title = "Seralis Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow synthetic RFC 5737 / example placeholders"
+paths = [
+  '''^\.env\.example$''',
+  '''^tests/fixtures/rfc5737/.*$''',
+]
