@@ -9,3 +9,8 @@ paths = [
   '''^\.env\.example$''',
   '''^tests/fixtures/rfc5737/.*$''',
 ]
+# Invented values that the redaction and anonymisation tests must remove.
+regexes = [
+  '''^UltraBgpPass123$''',
+  '''^tok_live_12345$''',
+]
